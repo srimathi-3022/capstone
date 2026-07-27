@@ -12,6 +12,7 @@ from app.pipeline.quality_check import check_quality
 from app.pipeline.preprocessing import preprocess
 from app.pipeline.ocr import run_ocr
 from app.pipeline.normalization import normalize_text
+from app.pipeline.classification import classify_documents
 import traceback
 
 
@@ -129,6 +130,8 @@ async def upload_claims(
                 )
                 await audit_col.insert_one(norm_audit.model_dump())
                 
+
+                
                 # Use normalized_text instead of extracted_text for storage
                 all_extracted_text.append(normalized_text)
                 
@@ -164,6 +167,26 @@ async def upload_claims(
 
         # Update claim with OCR text
         combined_ocr_text = "\n\n=== DOCUMENT SEPARATOR ===\n\n".join(all_extracted_text)
+        
+        # Classify all documents from combined text
+        if combined_ocr_text.strip():
+            classified_docs = classify_documents(combined_ocr_text)
+            
+            # Log classification for all documents
+            doc_types = [doc["document_type"] for doc in classified_docs]
+            doc_type_summary = ", ".join([f"{doc_type}({doc_types.count(doc_type)})" 
+                                         for doc_type in set(doc_types)])
+            
+            classification_audit = AuditLog(
+                claimId=claim_id,
+                action="CLASSIFICATION_DONE",
+                actorType="SYSTEM",
+                performedBy="system", 
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                remarks=f"Found {len(classified_docs)} documents: {doc_type_summary}"
+            )
+            await audit_col.insert_one(classification_audit.model_dump())
+        
         await claims_col.update_one(
             {"claimId": claim_id},
             {"$set": {"ocrText": combined_ocr_text, "updatedAt": datetime.now(timezone.utc).isoformat()}}
@@ -188,9 +211,8 @@ async def upload_claims(
         "status": "Processing",
         "files_received": len(files),
         "quality_check": quality_results,
-        "ocr_text" :  extracted_text,
-        "normalized_text" : normalized_text,
-        "text" : combined_ocr_text,
+        "text": combined_ocr_text,
+        "all_extracted_text": all_extracted_text,
     }
 
 
