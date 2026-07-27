@@ -203,13 +203,76 @@ async def upload_claims(
                 remarks=f"Found {patient_count} distinct patients, {unmatched_count} unmatched documents"
             )
             await audit_col.insert_one(grouping_audit.model_dump())
+
+            # Create separate claims for each patient
+            created_claims = []
+            
+            for patient_group in patient_groups["patients"]:
+                # Generate unique claim ID for this patient
+                patient_claim_id = f"CLM-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6]}"
+                
+                # Extract patient documents text
+                patient_documents_text = []
+                for doc in patient_group["documents"]:
+                    patient_documents_text.append(doc["text"])
+                
+                patient_combined_text = f"\n\n{PAGE_SEPARATOR}\n\n".join(patient_documents_text)
+                
+                # Create claim record for this patient
+                patient_claim = Claim(
+                    claimId=patient_claim_id,
+                    processingStatus=PROCESSING,
+                    uploadedBy=user["sub"],
+                    ocrText=patient_combined_text,
+                    createdAt=now,
+                    updatedAt=now,
+                )
+                
+                # Save patient claim to database
+                await claims_col.insert_one(patient_claim.model_dump())
+                
+                # Log patient claim creation
+                patient_claim_audit = AuditLog(
+                    claimId=patient_claim_id,
+                    action="PATIENT_CLAIM_CREATED",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=now,
+                    remarks=f"Created claim for patient: {patient_group['patient_name']}, key: {patient_group['patient_key']}, documents: {len(patient_group['documents'])}"
+                )
+                await audit_col.insert_one(patient_claim_audit.model_dump())
+                
+                created_claims.append({
+                    "claim_id": patient_claim_id,
+                    "patient_key": patient_group["patient_key"],
+                    "patient_name": patient_group["patient_name"],
+                    "documents_count": len(patient_group["documents"]),
+                    "document_types": [doc["document_type"] for doc in patient_group["documents"]]
+                })
+
+            # Handle unmatched documents (attach to original claim)
+            if patient_groups["unmatched"]:
+                unmatched_text = []
+                for doc in patient_groups["unmatched"]:
+                    unmatched_text.append(doc["text"])
+                unmatched_combined_text = f"\n\n{PAGE_SEPARATOR}\n\n".join(unmatched_text)
+                
+                # Update original claim with unmatched documents
+                await claims_col.update_one(
+                    {"claimId": claim_id},
+                    {"$set": {"ocrText": unmatched_combined_text, "updatedAt": now}}
+                )
+            else:
+                # Delete original claim if all documents were matched to patients
+                await claims_col.delete_one({"claimId": claim_id})
         else:
             patient_groups = {"patients": [], "unmatched": []}
-        
-        await claims_col.update_one(
-            {"claimId": claim_id},
-            {"$set": {"ocrText": combined_ocr_text, "updatedAt": datetime.now(timezone.utc).isoformat()}}
-        )
+            created_claims = []
+            # No patients found, keep original claim with all text
+            await claims_col.update_one(
+                {"claimId": claim_id},
+                {"$set": {"ocrText": combined_ocr_text, "updatedAt": now}}
+            )
 
     except Exception as e:
         traceback.print_exc()
@@ -226,13 +289,13 @@ async def upload_claims(
 
     return {
         "job_id": job_id,
-        "claim_id": claim_id,
-        "status": "Processing",
+        "original_claim_id": claim_id,
+        "status": "Processing", 
         "files_received": len(files),
-        # "quality_check": quality_results,
-        # "text": combined_ocr_text,
-        # "all_extracted_text": all_extracted_text,
-        "patient_groups": patient_groups,
+        "quality_check": quality_results,
+        "patient_claims": created_claims if 'created_claims' in locals() else [],
+        "unmatched_documents": len(patient_groups.get("unmatched", [])),
+        "total_patients_found": len(patient_groups.get("patients", []))
     }
 
 
