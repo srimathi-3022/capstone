@@ -1,0 +1,229 @@
+
+import os
+import uuid
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from app.auth import admin_or_operator, any_role
+from app.config import settings
+from app.db import get_claims_collection, get_audit_collection
+from app.models.claim import Claim, PROCESSING
+from app.models.audit_log import AuditLog
+from app.pipeline.quality_check import check_quality
+from app.pipeline.preprocessing import preprocess
+from app.pipeline.ocr import run_ocr
+import traceback
+
+
+router = APIRouter(prefix="/api/claims")
+
+MAX_FILE_SIZE = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+
+
+@router.post("/upload")
+async def upload_claims(
+    files: list[UploadFile] = File(...),
+    user: dict = Depends(admin_or_operator),
+):
+    for f in files:
+        if f.content_type != "application/pdf":
+            raise HTTPException(
+                status_code=400,
+                detail=f"Only PDF files are accepted. Got '{f.content_type}' for '{f.filename}'",
+            )
+
+    file_bytes_list = []
+    for f in files:
+        content = await f.read()
+        if len(content) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File '{f.filename}' exceeds {settings.MAX_UPLOAD_SIZE_MB}MB limit",
+            )
+        file_bytes_list.append((f.filename, content))
+
+    job_id = str(uuid.uuid4())
+    claim_id = f"CLM-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6]}"
+    temp_dir = os.path.join(settings.TEMP_DIR, job_id)
+    os.makedirs(temp_dir, exist_ok=True)
+
+    saved_files = []
+    for filename, content in file_bytes_list:
+        filepath = os.path.join(temp_dir, filename or "upload.pdf")
+        with open(filepath, "wb") as out:
+            out.write(content)
+        saved_files.append(filepath)
+
+    now = datetime.now(timezone.utc).isoformat()
+
+    claim = Claim(
+        claimId=claim_id,
+        processingStatus=PROCESSING,
+        uploadedBy=user["sub"],
+        createdAt=now,
+        updatedAt=now,
+    )
+    claims_col = get_claims_collection()
+    await claims_col.insert_one(claim.model_dump())
+
+    audit = AuditLog(
+        claimId=claim_id,
+        action="upload_complete",
+        actorType="USER",
+        performedBy=user["sub"],
+        timestamp=now,
+        remarks=f"{len(files)} file(s) received",
+    )
+    audit_col = get_audit_collection()
+    await audit_col.insert_one(audit.model_dump())
+
+    # run quality check on each saved PDF
+    quality_results = []
+    all_extracted_text = []
+    
+    try:
+        for filepath in saved_files:
+            result = check_quality(filepath)
+            quality_results.append(result)
+
+            quality_audit = AuditLog(
+                claimId=claim_id,
+                action="QUALITY_CHECK",
+                actorType="SYSTEM",
+                performedBy="system",
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                remarks=str(result),
+            )
+            await audit_col.insert_one(quality_audit.model_dump())
+
+            if result["quality"] == "poor":
+                processed_path, before_q, after_q = preprocess(filepath, result["issues"])
+                preprocess_audit = AuditLog(
+                    claimId=claim_id,
+                    action="PREPROCESSING_APPLIED",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    remarks=f"Fixes applied: {result['issues']}, BEFORE: {before_q['details']}, AFTER: {after_q['details']}, issues_remaining: {after_q['issues']}",
+                )
+                await audit_col.insert_one(preprocess_audit.model_dump())
+                final_path = processed_path
+            else:
+                final_path = filepath
+
+            # Run OCR on the processed file
+            try:
+                extracted_text = run_ocr(final_path)
+                all_extracted_text.append(extracted_text)
+                
+                # Count pages for audit
+                import fitz
+                pdf_doc = fitz.open(final_path)
+                page_count = len(pdf_doc)
+                pdf_doc.close()
+                
+                # Log successful OCR
+                ocr_audit = AuditLog(
+                    claimId=claim_id,
+                    action="OCR_COMPLETED",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    remarks=f"OCR completed for {page_count} pages, text preview: {extracted_text[:100]}..."
+                )
+                await audit_col.insert_one(ocr_audit.model_dump())
+                
+            except Exception as ocr_error:
+                # Log OCR failure but don't fail the entire pipeline
+                ocr_fail_audit = AuditLog(
+                    claimId=claim_id,
+                    action="OCR_FAILED",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    remarks=f"OCR failed: {str(ocr_error)}"
+                )
+                await audit_col.insert_one(ocr_fail_audit.model_dump())
+                all_extracted_text.append("")  # Add empty text for failed OCR
+
+        # Update claim with OCR text
+        combined_ocr_text = "\n\n=== DOCUMENT SEPARATOR ===\n\n".join(all_extracted_text)
+        await claims_col.update_one(
+            {"claimId": claim_id},
+            {"$set": {"ocrText": combined_ocr_text, "updatedAt": datetime.now(timezone.utc).isoformat()}}
+        )
+
+    except Exception as e:
+        traceback.print_exc()
+        fail_audit = AuditLog(
+            claimId=claim_id,
+            action="PIPELINE_FAILED",
+            actorType="SYSTEM",
+            performedBy="system",
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            remarks=f"{type(e).__name__}: {str(e)}",
+        )
+        await audit_col.insert_one(fail_audit.model_dump())
+        raise HTTPException(status_code=500, detail=f"Pipeline failed: {type(e).__name__}: {str(e)}")
+
+    return {
+        "job_id": job_id,
+        "claim_id": claim_id,
+        "status": "Processing",
+        "files_received": len(files),
+        "quality_check": quality_results,
+    }
+
+
+@router.get("")
+async def list_claims(
+    page: int = 1,
+    page_size: int = 20,
+    user: dict = Depends(any_role),
+):
+    claims_col = get_claims_collection()
+    skip = (page - 1) * page_size
+    cursor = claims_col.find({}, {"_id": 0}).skip(skip).limit(page_size)
+    claims = await cursor.to_list(length=page_size)
+    total = await claims_col.count_documents({})
+    return {"page": page, "page_size": page_size, "total": total, "claims": claims}
+
+
+@router.get("/{claim_id}")
+async def get_claim(
+    claim_id: str,
+    user: dict = Depends(any_role),
+):
+    claims_col = get_claims_collection()
+    claim = await claims_col.find_one({"claimId": claim_id}, {"_id": 0})
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    return claim
+
+
+@router.get("/{claim_id}/status")
+async def get_claim_status(
+    claim_id: str,
+    user: dict = Depends(any_role),
+):
+    claims_col = get_claims_collection()
+    claim = await claims_col.find_one(
+        {"claimId": claim_id}, {"_id": 0, "claimId": 1, "processingStatus": 1, "updatedAt": 1}
+    )
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    return {
+        "claimId": claim["claimId"],
+        "processingStatus": claim["processingStatus"],
+        "updatedAt": claim.get("updatedAt"),
+    }
+
+
+@router.get("/{claim_id}/audit")
+async def get_claim_audit(
+    claim_id: str,
+    user: dict = Depends(any_role),
+):
+    audit_col = get_audit_collection()
+    cursor = audit_col.find({"claimId": claim_id}, {"_id": 0}).sort("timestamp", 1)
+    entries = await cursor.to_list(length=1000)
+    return entries
