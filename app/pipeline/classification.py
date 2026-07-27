@@ -56,3 +56,61 @@ def classify_single_document(text):
         return "bill"
     
     return "unknown"
+
+
+def extract_patient_info(text):
+    """Extract patient information from document text."""
+    # Try to extract policy number first (more reliable identifier)
+    policy_match = re.search(r'Policy\s+(?:No|Number):\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
+    policy_no = policy_match.group(1).strip() if policy_match else None
+    
+    # Try to extract patient name
+    name_match = re.search(r'Patient\s+Name:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
+    patient_name = name_match.group(1).strip() if name_match else None
+    
+    return policy_no, patient_name
+
+
+def group_by_patient(classified_documents):
+    """Group classified documents by patient using two-pass approach."""
+    name_groups = {}
+    unmatched = []
+    
+    # First pass: Group by patient name (baseline grouping)
+    for doc in classified_documents:
+        policy_no, patient_name = extract_patient_info(doc["text"])
+        
+        if patient_name:
+            if patient_name not in name_groups:
+                name_groups[patient_name] = {
+                    "patient_name": patient_name,
+                    "policy_numbers": [],
+                    "documents": []
+                }
+            name_groups[patient_name]["documents"].append(doc)
+            
+            # Collect policy numbers found in this name group
+            if policy_no:
+                name_groups[patient_name]["policy_numbers"].append(policy_no)
+        else:
+            unmatched.append(doc)
+    
+    # Second pass: Convert to final format with best available patient_key
+    final_patients = []
+    
+    for patient_name, group_data in name_groups.items():
+        # Use policy number as patient_key if available, otherwise use patient name
+        policy_numbers = group_data["policy_numbers"]
+        best_policy = policy_numbers[0] if policy_numbers else None
+        
+        final_patient = {
+            "patient_key": best_policy if best_policy else patient_name,
+            "patient_name": patient_name,
+            "documents": group_data["documents"]
+        }
+        final_patients.append(final_patient)
+    
+    return {
+        "patients": final_patients,
+        "unmatched": unmatched
+    }

@@ -12,7 +12,7 @@ from app.pipeline.quality_check import check_quality
 from app.pipeline.preprocessing import preprocess
 from app.pipeline.ocr import run_ocr, PAGE_SEPARATOR
 from app.pipeline.normalization import normalize_text
-from app.pipeline.classification import classify_documents
+from app.pipeline.classification import classify_documents, group_by_patient
 import traceback
 
 
@@ -186,6 +186,25 @@ async def upload_claims(
                 remarks=f"Found {len(classified_docs)} documents: {doc_type_summary}"
             )
             await audit_col.insert_one(classification_audit.model_dump())
+            
+            # Group documents by patient
+            patient_groups = group_by_patient(classified_docs)
+            
+            # Log patient grouping
+            patient_count = len(patient_groups["patients"])
+            unmatched_count = len(patient_groups["unmatched"])
+            
+            grouping_audit = AuditLog(
+                claimId=claim_id,
+                action="PATIENT_GROUPING_DONE",
+                actorType="SYSTEM",
+                performedBy="system",
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                remarks=f"Found {patient_count} distinct patients, {unmatched_count} unmatched documents"
+            )
+            await audit_col.insert_one(grouping_audit.model_dump())
+        else:
+            patient_groups = {"patients": [], "unmatched": []}
         
         await claims_col.update_one(
             {"claimId": claim_id},
@@ -210,9 +229,10 @@ async def upload_claims(
         "claim_id": claim_id,
         "status": "Processing",
         "files_received": len(files),
-        # "quality_check": quality_results,
+        "quality_check": quality_results,
         "text": combined_ocr_text,
         "all_extracted_text": all_extracted_text,
+        "patient_groups": patient_groups,
     }
 
 
