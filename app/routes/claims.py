@@ -229,9 +229,9 @@ async def upload_claims(
         "claim_id": claim_id,
         "status": "Processing",
         "files_received": len(files),
-        "quality_check": quality_results,
-        "text": combined_ocr_text,
-        "all_extracted_text": all_extracted_text,
+        # "quality_check": quality_results,
+        # "text": combined_ocr_text,
+        # "all_extracted_text": all_extracted_text,
         "patient_groups": patient_groups,
     }
 

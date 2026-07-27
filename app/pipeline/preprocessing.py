@@ -17,7 +17,7 @@ def preprocess(pdf_path, issues):
     doc = fitz.open(pdf_path)
     total_pages = len(doc)
     
-    print(f"[PREPROCESS DEBUG] Processing {total_pages} pages from {pdf_path}")
+    # print(f"[PREPROCESS DEBUG] Processing {total_pages} pages from {pdf_path}")
     
     before_quality = check_quality(pdf_path)
     
@@ -25,7 +25,7 @@ def preprocess(pdf_path, issues):
     processed_images = []
     
     for page_num in range(total_pages):
-        print(f"[PREPROCESS DEBUG] Processing page {page_num + 1}/{total_pages}")
+        # print(f"[PREPROCESS DEBUG] Processing page {page_num + 1}/{total_pages}")
         
         page = doc[page_num]
         
@@ -93,7 +93,7 @@ def preprocess(pdf_path, issues):
         pil_img = Image.fromarray(processed)
         processed_images.append(pil_img)
         
-        print(f"[PREPROCESS DEBUG] Page {page_num + 1} processed, size: {pil_img.size}")
+        # print(f"[PREPROCESS DEBUG] Page {page_num + 1} processed, size: {pil_img.size}")
 
     doc.close()
     
@@ -114,14 +114,14 @@ def preprocess(pdf_path, issues):
             append_images=other_pages
         )
         
-        print(f"[PREPROCESS DEBUG] Saved multi-page PDF: {output_path}")
+        # print(f"[PREPROCESS DEBUG] Saved multi-page PDF: {output_path}")
         
         # Verify the saved PDF has all pages
         verify_doc = fitz.open(output_path)
         saved_pages = len(verify_doc)
         verify_doc.close()
         
-        print(f"[PREPROCESS DEBUG] Verification: saved PDF has {saved_pages} pages (expected {total_pages})")
+        # print(f"[PREPROCESS DEBUG] Verification: saved PDF has {saved_pages} pages (expected {total_pages})")
     
     after_quality = check_quality(output_path)
     
