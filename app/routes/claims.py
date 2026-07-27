@@ -11,6 +11,7 @@ from app.models.audit_log import AuditLog
 from app.pipeline.quality_check import check_quality
 from app.pipeline.preprocessing import preprocess
 from app.pipeline.ocr import run_ocr
+from app.pipeline.normalization import normalize_text
 import traceback
 
 
@@ -113,7 +114,23 @@ async def upload_claims(
             # Run OCR on the processed file
             try:
                 extracted_text = run_ocr(final_path)
-                all_extracted_text.append(extracted_text)
+                
+                # Normalize the extracted text
+                normalized_text = normalize_text(extracted_text)
+                
+                # Log normalization
+                norm_audit = AuditLog(
+                    claimId=claim_id,
+                    action="NORMALIZATION_DONE",
+                    actorType="SYSTEM", 
+                    performedBy="system",
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    remarks=f"BEFORE: {extracted_text[:100]}... | AFTER: {normalized_text[:100]}..."
+                )
+                await audit_col.insert_one(norm_audit.model_dump())
+                
+                # Use normalized_text instead of extracted_text for storage
+                all_extracted_text.append(normalized_text)
                 
                 # Count pages for audit
                 import fitz
@@ -128,7 +145,7 @@ async def upload_claims(
                     actorType="SYSTEM",
                     performedBy="system",
                     timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"OCR completed for {page_count} pages, text preview: {extracted_text[:100]}..."
+                    remarks=f"OCR completed for {page_count} pages, text preview: {normalized_text[:100]}..."
                 )
                 await audit_col.insert_one(ocr_audit.model_dump())
                 
