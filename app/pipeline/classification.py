@@ -1,9 +1,10 @@
 import re
+from app.pipeline.ocr import PAGE_SEPARATOR
 
 def classify_documents(text_with_separators):
-    # Split by document separator
-    if "=== DOCUMENT SEPARATOR ===" in text_with_separators:
-        documents = text_with_separators.split("=== DOCUMENT SEPARATOR ===")
+    # Split by page separator
+    if PAGE_SEPARATOR in text_with_separators:
+        documents = text_with_separators.split(PAGE_SEPARATOR)
     else:
         # Single document case
         documents = [text_with_separators]

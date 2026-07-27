@@ -10,7 +10,7 @@ from app.models.claim import Claim, PROCESSING
 from app.models.audit_log import AuditLog
 from app.pipeline.quality_check import check_quality
 from app.pipeline.preprocessing import preprocess
-from app.pipeline.ocr import run_ocr
+from app.pipeline.ocr import run_ocr, PAGE_SEPARATOR
 from app.pipeline.normalization import normalize_text
 from app.pipeline.classification import classify_documents
 import traceback
@@ -93,7 +93,7 @@ async def upload_claims(
                 actorType="SYSTEM",
                 performedBy="system",
                 timestamp=datetime.now(timezone.utc).isoformat(),
-                remarks=str(result),
+                remarks=f"Pages: {result['total_pages']}, Overall: {result['quality']}, Issues: {result['issues']}, Page details: " + str([f"P{p['page']}:{p['quality']}" for p in result['pages']]),
             )
             await audit_col.insert_one(quality_audit.model_dump())
 
@@ -105,7 +105,7 @@ async def upload_claims(
                     actorType="SYSTEM",
                     performedBy="system",
                     timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"Fixes applied: {result['issues']}, BEFORE: {before_q['details']}, AFTER: {after_q['details']}, issues_remaining: {after_q['issues']}",
+                    remarks=f"Fixes applied: {result['issues']}, BEFORE: pages={before_q['total_pages']} quality={before_q['quality']}, AFTER: pages={after_q['total_pages']} quality={after_q['quality']}, issues_remaining: {after_q['issues']}",
                 )
                 await audit_col.insert_one(preprocess_audit.model_dump())
                 final_path = processed_path
@@ -166,7 +166,7 @@ async def upload_claims(
                 all_extracted_text.append("")  # Add empty text for failed OCR
 
         # Update claim with OCR text
-        combined_ocr_text = "\n\n=== DOCUMENT SEPARATOR ===\n\n".join(all_extracted_text)
+        combined_ocr_text = f"\n\n{PAGE_SEPARATOR}\n\n".join(all_extracted_text)
         
         # Classify all documents from combined text
         if combined_ocr_text.strip():
@@ -210,7 +210,7 @@ async def upload_claims(
         "claim_id": claim_id,
         "status": "Processing",
         "files_received": len(files),
-        "quality_check": quality_results,
+        # "quality_check": quality_results,
         "text": combined_ocr_text,
         "all_extracted_text": all_extracted_text,
     }
