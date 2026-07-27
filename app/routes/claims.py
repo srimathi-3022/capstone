@@ -188,6 +188,9 @@ async def upload_claims(
         "status": "Processing",
         "files_received": len(files),
         "quality_check": quality_results,
+        "ocr_text" :  extracted_text,
+        "normalized_text" : normalized_text,
+        "text" : combined_ocr_text,
     }
 
 
