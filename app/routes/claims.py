@@ -13,6 +13,7 @@ from app.pipeline.preprocessing import preprocess
 from app.pipeline.ocr import run_ocr, PAGE_SEPARATOR
 from app.pipeline.normalization import normalize_text
 from app.pipeline.classification import classify_documents, group_by_patient
+from app.pipeline.extraction import merge_patient_extraction
 import traceback
 
 
@@ -249,6 +250,43 @@ async def upload_claims(
                     "documents_count": len(patient_group["documents"]),
                     "document_types": [doc["document_type"] for doc in patient_group["documents"]]
                 })
+
+            # Extract fields for each patient claim using SLM
+            for i, patient_group in enumerate(patient_groups["patients"]):
+                patient_claim_id = created_claims[i]["claim_id"]
+                
+                # Run field extraction for this patient
+                extracted_claim, extraction_count, empty_count = merge_patient_extraction(patient_group["documents"])
+                
+                # Update the claim in database with extracted fields
+                await claims_col.update_one(
+                    {"claimId": patient_claim_id},
+                    {"$set": {
+                        "patient": extracted_claim.get("patient"),
+                        "nominee": extracted_claim.get("nominee"),
+                        "policy": extracted_claim.get("policy"),
+                        "hospital": extracted_claim.get("hospital"),
+                        "diagnosis": extracted_claim.get("diagnosis"),
+                        "billing": extracted_claim.get("billing"),
+                        "treatment": extracted_claim.get("treatment"),
+                        "medications": extracted_claim.get("medications"),
+                        "testResults": extracted_claim.get("testResults"),
+                        "impression": extracted_claim.get("impression"),
+                        "validation": extracted_claim.get("validation"),
+                        "updatedAt": now
+                    }}
+                )
+                
+                # Log extraction completion
+                extraction_audit = AuditLog(
+                    claimId=patient_claim_id,
+                    action="EXTRACTION_DONE",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=now,
+                    remarks=f"Extracted {extraction_count} fields, {empty_count} empty, overall score: {extracted_claim['validation']['overallScore']:.2f}"
+                )
+                await audit_col.insert_one(extraction_audit.model_dump())
 
             # Handle unmatched documents (attach to original claim)
             if patient_groups["unmatched"]:

@@ -103,4 +103,5 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
-.kiro
+.kiro\
+.kiro/
