@@ -76,6 +76,8 @@ class TestResult(BaseModel):
 class Validation(BaseModel):
     status: Optional[str] = None
     missingFields: Optional[List[str]] = None
+    invalidFields: Optional[List[str]] = None
+    humanReadableErrors: Optional[List[str]] = None
     missingDocuments: Optional[List[str]] = None
     duplicateClaim: Optional[bool] = None
     fieldScores: Optional[Dict[str, float]] = None

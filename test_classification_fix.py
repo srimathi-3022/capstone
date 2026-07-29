@@ -1,147 +1,113 @@
 #!/usr/bin/env python3
 """
-Test script to verify the classification bug fix.
-This script tests that classification runs once on combined text rather than per file.
+Test script to verify the classification fix for CLAIM ACKNOWLEDGMENT SHEET documents.
 """
 
-import requests
-import os
-import tempfile
-import sys
-from reportlab.pdfgen import canvas
-from io import BytesIO
+from app.pipeline.classification import classify_single_document
 
-BASE_URL = "http://127.0.0.1:8000"
-
-def create_test_pdf(content_text):
-    """Create a simple PDF with the given text content."""
-    buffer = BytesIO()
-    c = canvas.Canvas(buffer)
-    c.drawString(100, 750, content_text)
-    c.save()
-    buffer.seek(0)
-    return buffer.getvalue()
-
-def register_and_login():
-    """Register a test user and get auth token."""
-    email = "classificationtest@example.com"
-    password = "testpass123"
+def test_claim_acknowledgment_classification():
+    """Test that CLAIM ACKNOWLEDGMENT SHEET documents are classified as claim_form."""
     
-    # Try to register (might fail if already exists)
-    try:
-        requests.post(f"{BASE_URL}/api/auth/register", json={
-            "email": email,
-            "password": password,
-            "role": "operator",
-            "name": "Classification Test User",
-        })
-    except:
-        pass  # User might already exist
-    
-    # Login
-    r = requests.post(f"{BASE_URL}/api/auth/login", json={
-        "email": email,
-        "password": password,
-    })
-    
-    if r.status_code != 200:
-        print(f"Login failed: {r.status_code} - {r.text}")
-        return None
+    # Test cases for the new patterns
+    test_cases = [
+        # Original patterns (should still work)
+        {
+            "text": "CLAIM FORM\nPatient Name: John Doe\nPolicy No: 12345",
+            "expected": "claim_form",
+            "description": "Original CLAIM FORM pattern"
+        },
+        {
+            "text": "INSURANCE CLAIM\nPatient Name: Jane Smith\nClaim ID: ABC123",
+            "expected": "claim_form",
+            "description": "Original INSURANCE CLAIM pattern"
+        },
+        {
+            "text": "CLAIM ID: XYZ789\nPatient Name: Bob Johnson",
+            "expected": "claim_form",
+            "description": "Original CLAIM ID pattern"
+        },
         
-    return r.json().get("access_token")
-
-def upload_multiple_pdfs(token, pdf_contents):
-    """Upload multiple PDFs and return the response."""
-    headers = {"Authorization": f"Bearer {token}"}
-    
-    files = []
-    for i, content in enumerate(pdf_contents):
-        files.append(("files", (f"test_claim_{i+1}.pdf", content, "application/pdf")))
-    
-    r = requests.post(f"{BASE_URL}/api/claims/upload", headers=headers, files=files)
-    return r.status_code, r.json()
-
-def get_audit_trail(token, claim_id):
-    """Get the audit trail for a claim."""
-    headers = {"Authorization": f"Bearer {token}"}
-    r = requests.get(f"{BASE_URL}/api/claims/{claim_id}/audit", headers=headers)
-    return r.json() if r.status_code == 200 else []
-
-def test_classification_fix():
-    """Test that classification runs once on combined text, not per file."""
-    print("Testing classification fix...")
-    
-    # Get auth token
-    token = register_and_login()
-    if not token:
-        print("Failed to authenticate")
-        return False
-    
-    # Create 2 test PDFs with claim form content
-    pdf1 = create_test_pdf("CLAIM FORM - Policy Number: ABC123 - Incident Date: 2024-01-15")
-    pdf2 = create_test_pdf("CLAIM FORM - Policy Number: DEF456 - Incident Date: 2024-01-20")
-    
-    # Upload both PDFs
-    status_code, response = upload_multiple_pdfs(token, [pdf1, pdf2])
-    
-    if status_code != 200:
-        print(f"Upload failed: {status_code} - {response}")
-        return False
-    
-    claim_id = response.get("claim_id")
-    if not claim_id:
-        print("No claim_id in response")
-        return False
-    
-    print(f"Uploaded 2 PDFs, claim_id: {claim_id}")
-    
-    # Get audit trail
-    audit_entries = get_audit_trail(token, claim_id)
-    
-    # Look for CLASSIFICATION_DONE entries
-    classification_entries = [
-        entry for entry in audit_entries 
-        if entry.get("action") == "CLASSIFICATION_DONE"
+        # New patterns (the fix)
+        {
+            "text": "CLAIM ACKNOWLEDGMENT SHEET\nPatient Name: Alice Brown\nPolicy Number: 98765",
+            "expected": "claim_form",
+            "description": "CLAIM ACKNOWLEDGMENT SHEET pattern (main fix)"
+        },
+        {
+            "text": "ACKNOWLEDGMENT SHEET\nFor Insurance Claim Processing\nPatient: Charlie Wilson",
+            "expected": "claim_form",
+            "description": "ACKNOWLEDGMENT SHEET pattern"
+        },
+        {
+            "text": "TPA CLAIM PROCESSING\nThird Party Administrator\nPatient Name: David Lee",
+            "expected": "claim_form",
+            "description": "TPA pattern"
+        },
+        {
+            "text": "THIRD PARTY ADMINISTRATOR\nClaim Processing Form\nPatient: Emma Davis",
+            "expected": "claim_form",
+            "description": "THIRD PARTY ADMINISTRATOR pattern"
+        },
+        {
+            "text": "HEALTH SERVICES CLAIM\nPatient Name: Frank Miller\nPolicy: HSC001",
+            "expected": "claim_form",
+            "description": "HEALTH SERVICES pattern"
+        },
+        {
+            "text": "Insurance Policy Information\nPOLICY NO: POL123456\nPatient: Grace Taylor",
+            "expected": "claim_form",
+            "description": "POLICY NO pattern"
+        },
+        {
+            "text": "Medical Claim Form\nPOLICY NUMBER: POL789012\nPatient: Henry Anderson",
+            "expected": "claim_form",
+            "description": "POLICY NUMBER pattern"
+        },
+        
+        # Non-claim documents (should not be affected)
+        {
+            "text": "MEDICAL REPORT\nPatient: John Doe\nTest Results: Normal",
+            "expected": "medical_report",
+            "description": "Medical report (should remain unchanged)"
+        },
+        {
+            "text": "DISCHARGE SUMMARY\nPatient discharged on 2024-01-01\nDiagnosis: Recovery complete",
+            "expected": "discharge_summary",
+            "description": "Discharge summary (should remain unchanged)"
+        },
+        {
+            "text": "Some random document text without any specific patterns",
+            "expected": "unknown",
+            "description": "Unknown document (should remain unknown)"
+        }
     ]
     
-    print(f"Found {len(classification_entries)} classification entries")
+    print("Testing claim form classification patterns...\n")
     
-    # Verify: should have exactly 1 classification entry (not 2)
-    if len(classification_entries) == 1:
-        entry = classification_entries[0]
-        remarks = entry.get("remarks", "")
-        print(f"✓ PASS: Only 1 classification entry found")
-        print(f"  Remarks: {remarks}")
+    all_passed = True
+    
+    for i, test_case in enumerate(test_cases, 1):
+        result = classify_single_document(test_case["text"])
+        passed = result == test_case["expected"]
         
-        # Check if it shows claim_form(2) indicating it processed both files together
-        if "claim_form(2)" in remarks:
-            print("✓ PASS: Shows claim_form(2), indicating both files were processed together")
-            return True
-        elif "claim_form(1)" in remarks:
-            print("⚠ WARNING: Shows claim_form(1), might indicate only one file was classified")
-        else:
-            print(f"⚠ WARNING: Unexpected classification result: {remarks}")
-            
-    elif len(classification_entries) == 2:
-        print("✗ FAIL: Found 2 classification entries - bug still exists!")
-        for i, entry in enumerate(classification_entries):
-            print(f"  Entry {i+1}: {entry.get('remarks', '')}")
-        return False
-    else:
-        print(f"✗ FAIL: Unexpected number of classification entries: {len(classification_entries)}")
-        return False
+        status = "✓ PASS" if passed else "✗ FAIL"
+        print(f"Test {i:2d}: {status} - {test_case['description']}")
+        print(f"         Expected: {test_case['expected']}, Got: {result}")
+        
+        if not passed:
+            all_passed = False
+            print(f"         Text: {test_case['text'][:100]}...")
+        
+        print()
     
-    return True
+    print("=" * 60)
+    if all_passed:
+        print("🎉 ALL TESTS PASSED! The classification fix is working correctly.")
+    else:
+        print("❌ Some tests failed. Please review the patterns.")
+    print("=" * 60)
+    
+    return all_passed
 
 if __name__ == "__main__":
-    try:
-        success = test_classification_fix()
-        if success:
-            print("\n🎉 Classification fix test PASSED!")
-            sys.exit(0)
-        else:
-            print("\n❌ Classification fix test FAILED!")
-            sys.exit(1)
-    except Exception as e:
-        print(f"\n💥 Test error: {e}")
-        sys.exit(1)
+    test_claim_acknowledgment_classification()

@@ -9,12 +9,12 @@ from app.config import get_settings
 PAGE_SEPARATOR = "--- PAGE BREAK ---"
 
 # Debug logging flag - set to False to disable debug output
-DEBUG_OCR = True
+# DEBUG_OCR = True
 
-def log_debug(message):
-    """Print debug message if debugging is enabled"""
-    if DEBUG_OCR:
-        print(message)
+# def log_debug(message):
+#     """Print debug message if debugging is enabled"""
+#     if DEBUG_OCR:
+#         print(message)
 
 def run_ocr(pdf_path):
     """Extract text from PDF using AWS Textract"""

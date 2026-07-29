@@ -1,6 +1,91 @@
 import re
 from app.pipeline.ocr import PAGE_SEPARATOR
 
+def extract_document_name(text):
+    """Extract the document title/heading from the first few lines."""
+    lines = text.strip().split('\n')[:10]  # Check first 10 lines
+    
+    # Known document title patterns
+    title_patterns = [
+        r'HOSPITAL\s+INSURANCE\s+CLAIM\s+FORM',r'HOSPITAL\s+BILL',
+        r'MEDICAL\s+BILL',r'DISCHARGE\s+SUMMARY',
+        r'PRESCRIPTION',r'MEDICAL\s+REPORT',
+        r'CLAIM\s+ACKNOWLEDGMENT\s+SHEET',
+        r'LAB\s+RESULTS?',r'TEST\s+RESULTS?'
+    ]
+    
+    # Look for exact title matches first
+    for line in lines:
+        line_upper = line.strip().upper()
+        for pattern in title_patterns:
+            if re.search(pattern, line_upper):
+                return line.strip()
+    
+    # Look for ALL CAPS titles (common formatting)
+    for line in lines:
+        line_stripped = line.strip()
+        if (len(line_stripped) > 5 and 
+            line_stripped.isupper() and 
+            not line_stripped.isdigit() and
+            re.search(r'[A-Z]{3,}', line_stripped)):
+            return line_stripped
+    
+    # Look for centered text (titles are often centered)
+    for line in lines:
+        line_stripped = line.strip()
+        if (len(line_stripped) > 5 and 
+            len(line) - len(line_stripped) > 10 and  # Significant leading whitespace
+            not line_stripped.isdigit()):
+            return line_stripped
+    
+    # Fallback to first non-empty line
+    for line in lines:
+        line_stripped = line.strip()
+        if line_stripped and len(line_stripped) > 3:
+            return line_stripped
+    
+    return "Untitled Document"
+
+
+def has_document_title(text):
+    """Check if text starts with a recognizable document title using same logic as classify_single_document."""
+    return classify_single_document(text) != "unknown"
+
+
+def merge_continuation_pages(documents):
+    """Merge continuation pages (without titles) into their parent documents."""
+    if not documents:
+        return documents
+    
+    merged = []
+    current_doc = None
+    
+    for doc in documents:
+        # Skip completely empty documents
+        if not doc['text'].strip():
+            continue
+            
+        if has_document_title(doc['text']):
+            # This is a new document with a title
+            if current_doc:
+                merged.append(current_doc)
+            current_doc = doc.copy()
+        else:
+            # This is a continuation page
+            if current_doc:
+                # Merge into the current document
+                current_doc['text'] += '\n\n' + doc['text']
+            else:
+                # No previous document to merge into, treat as standalone
+                merged.append(doc)
+    
+    # Don't forget the last document
+    if current_doc:
+        merged.append(current_doc)
+    
+    return merged
+
+
 def classify_documents(text_with_separators):
     # Split by page separator
     if PAGE_SEPARATOR in text_with_separators:
@@ -17,14 +102,23 @@ def classify_documents(text_with_separators):
             continue
             
         doc_type = classify_single_document(doc_text)
+        document_name = extract_document_name(doc_text)
         
         results.append({
             "document_index": i,
             "document_type": doc_type,
+            "document_name": document_name,
             "text": doc_text
         })
     
-    return results
+    # Merge continuation pages before returning
+    merged_results = merge_continuation_pages(results)
+    
+    # Update document indices after merging
+    for i, doc in enumerate(merged_results):
+        doc["document_index"] = i
+    
+    return merged_results
 
 def classify_single_document(text):
     # Get first 500 chars for header analysis
@@ -32,7 +126,7 @@ def classify_single_document(text):
     full_text_upper = text.upper()
     
     # Check for claim form (highest priority)
-    if re.search(r'CLAIM\s+FORM|CLAIM\s+ID|INSURANCE\s+CLAIM', header):
+    if re.search(r'CLAIM\s+FORM|CLAIM\s+ID|INSURANCE\s+CLAIM|CLAIM\s+ACKNOWLEDGMENT|ACKNOWLEDGMENT\s+SHEET|TPA|THIRD\s+PARTY\s+ADMINISTRATOR|HEALTH\s+SERVICES|POLICY\s+(?:NO|NUMBER)', header):
         return "claim_form"
     
     # Check for discharge summary
@@ -50,8 +144,8 @@ def classify_single_document(text):
     if re.search(r'MEDICAL\s+REPORT|LAB\s+RESULTS?|TEST\s+RESULTS?|PATHOLOGY', full_text_upper):
         return "medical_report"
     
-    # Check for bill (lower priority to avoid false positives with claim forms)
-    if (re.search(r'ITEMIZED\s+CHARGES|BILLING\s+AMOUNT|TOTAL\s+BILL|INVOICE', full_text_upper) and
+    # Check for bill (improved detection)
+    if (re.search(r'MEDICAL\s+BILL|HOSPITAL\s+BILL|BILLING|ITEMIZED\s+CHARGES|BILLING\s+AMOUNT|TOTAL\s+BILL|INVOICE', full_text_upper) and
         not re.search(r'CLAIM\s+FORM|INSURANCE\s+CLAIM', header)):
         return "bill"
     

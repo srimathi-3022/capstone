@@ -1,12 +1,13 @@
 
 import os
 import uuid
+import asyncio
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from app.auth import admin_or_operator, any_role
 from app.config import settings
 from app.db import get_claims_collection, get_audit_collection
-from app.models.claim import Claim, PROCESSING
+from app.models.claim import Claim, PROCESSING, COMPLETED, UNDER_REVIEW
 from app.models.audit_log import AuditLog
 from app.pipeline.quality_check import check_quality
 from app.pipeline.preprocessing import preprocess
@@ -14,6 +15,7 @@ from app.pipeline.ocr import run_ocr, PAGE_SEPARATOR
 from app.pipeline.normalization import normalize_text
 from app.pipeline.classification import classify_documents, group_by_patient
 from app.pipeline.extraction import merge_patient_extraction
+from app.pipeline.validation import validate_claim
 import traceback
 
 
@@ -251,14 +253,62 @@ async def upload_claims(
                     "document_types": [doc["document_type"] for doc in patient_group["documents"]]
                 })
 
-            # Extract fields for each patient claim using SLM
+            # Extract fields for each patient claim using SLM concurrently
+            extraction_tasks = []
+            for i, patient_group in enumerate(patient_groups["patients"]):
+                patient_claim_id = created_claims[i]["claim_id"]
+                extraction_tasks.append(merge_patient_extraction(patient_group["documents"]))
+            
+            # Execute all patient extractions concurrently
+            extraction_results = await asyncio.gather(*extraction_tasks, return_exceptions=True)
+            
+            # Update each claim with its extraction results
             for i, patient_group in enumerate(patient_groups["patients"]):
                 patient_claim_id = created_claims[i]["claim_id"]
                 
-                # Run field extraction for this patient
-                extracted_claim, extraction_count, empty_count = merge_patient_extraction(patient_group["documents"])
+                # Get the extraction result (could be an exception)
+                result = extraction_results[i]
+                if isinstance(result, Exception):
+                    print(f"❌ Exception during patient extraction for {patient_claim_id}: {str(result)}")
+                    # Create default extraction result in case of failure
+                    extracted_claim = {
+                        "patient": {"patientId": "", "name": "", "age": "", "gender": "", "phone": "", "address": ""},
+                        "nominee": {"name": "", "relationship": "", "age": "", "phone": "", "address": ""},
+                        "policy": {"policyNumber": "", "provider": "", "policyType": ""},
+                        "hospital": {"hospitalName": "", "doctorName": "", "admissionDate": "", "dischargeDate": ""},
+                        "diagnosis": {"primaryDiagnosis": "", "secondaryDiagnosis": ""},
+                        "billing": {"billAmount": "", "claimAmount": "", "itemizedCharges": []},
+                        "treatment": {"treatmentGiven": "", "conditionAtDischarge": "", "dischargingPhysician": ""},
+                        "medications": [],
+                        "testResults": [],
+                        "impression": "",
+                        "validation": {"fieldScores": {}, "overallScore": 0.0}
+                    }
+                    extraction_count, empty_count = 0, 0
+                    
+                    # Validate the default extraction result
+                    validation_result = validate_claim(extracted_claim)
+                    extracted_claim["validation"]["status"] = validation_result["status"]
+                    extracted_claim["validation"]["missingFields"] = validation_result["missingFields"]
+                    extracted_claim["validation"]["invalidFields"] = validation_result["invalidFields"]
+                    extracted_claim["validation"]["humanReadableErrors"] = validation_result["humanReadableErrors"]
+                    
+                    # Set processing status - will be UNDER_REVIEW since all fields are empty
+                    processing_status = UNDER_REVIEW
+                else:
+                    extracted_claim, extraction_count, empty_count = result
+                    
+                    # Validate the extracted claim
+                    validation_result = validate_claim(extracted_claim)
+                    extracted_claim["validation"]["status"] = validation_result["status"]
+                    extracted_claim["validation"]["missingFields"] = validation_result["missingFields"]
+                    extracted_claim["validation"]["invalidFields"] = validation_result["invalidFields"]
+                    extracted_claim["validation"]["humanReadableErrors"] = validation_result["humanReadableErrors"]
+                    
+                    # Set processing status based on validation
+                    processing_status = COMPLETED if validation_result["status"] == "valid" else UNDER_REVIEW
                 
-                # Update the claim in database with extracted fields
+                # Update the claim in database with extracted fields and validation
                 await claims_col.update_one(
                     {"claimId": patient_claim_id},
                     {"$set": {
@@ -273,6 +323,7 @@ async def upload_claims(
                         "testResults": extracted_claim.get("testResults"),
                         "impression": extracted_claim.get("impression"),
                         "validation": extracted_claim.get("validation"),
+                        "processingStatus": processing_status,
                         "updatedAt": now
                     }}
                 )
@@ -287,6 +338,18 @@ async def upload_claims(
                     remarks=f"Extracted {extraction_count} fields, {empty_count} empty, overall score: {extracted_claim['validation']['overallScore']:.2f}"
                 )
                 await audit_col.insert_one(extraction_audit.model_dump())
+                
+                # Log validation completion
+                issue_count = len(validation_result["missingFields"]) + len(validation_result["invalidFields"])
+                validation_audit = AuditLog(
+                    claimId=patient_claim_id,
+                    action="VALIDATION_DONE",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=now,
+                    remarks=f"Status: {validation_result['status']}, Issues: {issue_count}, Missing: {len(validation_result['missingFields'])}, Invalid: {len(validation_result['invalidFields'])}"
+                )
+                await audit_col.insert_one(validation_audit.model_dump())
 
             # Handle unmatched documents (attach to original claim)
             if patient_groups["unmatched"]:
@@ -333,6 +396,14 @@ async def upload_claims(
         # "quality_check": quality_results,
         "patient_claims": created_claims if 'created_claims' in locals() else [],
         "unmatched_documents": len(patient_groups.get("unmatched", [])),
+        "unmatched_details": [
+            {
+                "document_type": doc.get("document_type", "unknown"),
+                "document_name": doc.get("document_name", "Untitled"),
+                "text_preview": doc.get("text", "")[:100]
+            }
+            for doc in patient_groups.get("unmatched", [])
+        ],
         "total_patients_found": len(patient_groups.get("patients", []))
     }
 

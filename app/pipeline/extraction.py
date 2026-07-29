@@ -1,7 +1,33 @@
 import json
-import requests
+import httpx
+from httpx import ReadTimeout
+import asyncio
 from typing import Dict, List, Any
 from app.config import get_settings
+
+# Global semaphore to limit concurrent Ollama requests (reduced to 2 for CPU-based Phi-4 Mini performance)
+_ollama_semaphore = asyncio.Semaphore(2)
+
+
+def _truncate_text(text: str, max_length: int = 4000) -> tuple[str, bool]:
+    """Truncate text to reasonable length for model processing."""
+    if len(text) <= max_length:
+        return text, False
+    
+    # Try to truncate at a natural boundary (paragraph or sentence)
+    truncated = text[:max_length]
+    
+    # Look for last paragraph break
+    last_para = truncated.rfind('\n\n')
+    if last_para > max_length * 0.8:  # If we can keep 80%+ of content
+        truncated = truncated[:last_para]
+    else:
+        # Look for last sentence
+        last_sentence = max(truncated.rfind('. '), truncated.rfind('.\n'))
+        if last_sentence > max_length * 0.7:  # If we can keep 70%+ of content
+            truncated = truncated[:last_sentence + 1]
+    
+    return truncated, True
 
 
 def _clean_json_response(response: str) -> str:
@@ -21,40 +47,54 @@ def _clean_json_response(response: str) -> str:
     return response.strip()
 
 
-def _send_to_ollama(model_name: str, prompt: str) -> str:
+async def _send_to_ollama(model_name: str, prompt: str) -> str:
     """Send prompt to Ollama and return the response."""
     settings = get_settings()
     endpoint = settings.SLM_ENDPOINT
     
-    try:
-        response = requests.post(endpoint, json={
-            "model": model_name,
-            "prompt": prompt,
-            "stream": False
-        }, timeout=60)
-        
-        if response.status_code == 200:
-            result = response.json()
-            return result.get("response", "")
-        else:
-            print(f"❌ Ollama request failed with status {response.status_code}: {response.text}")
+    # Use semaphore to limit concurrent requests to respect OLLAMA_NUM_PARALLEL=4
+    async with _ollama_semaphore:
+        try:
+            async with httpx.AsyncClient(timeout=180.0) as client:
+                response = await client.post(endpoint, json={
+                    "model": model_name,
+                    "prompt": prompt,
+                    "stream": False
+                })
+            
+            if response.status_code == 200:
+                result = response.json()
+                return result.get("response", "")
+            else:
+                print(f"❌ Ollama request failed with status {response.status_code}: {response.text}")
+                return ""
+        except Exception as e:
+            print(f"❌ Error calling Ollama: {type(e).__name__}: {e}")
             return ""
-    except Exception as e:
-        print(f"❌ Error calling Ollama: {str(e)}")
-        return ""
 
 
-def extract_document(document_type: str, text: str) -> Dict[str, Any]:
+async def extract_document(document_type: str, text: str) -> Dict[str, Any]:
     """Extract structured fields from document text using Ollama."""
     
     settings = get_settings()
     model_name = settings.SLM_MODEL_NAME or "phi4-mini"
     
+    # Truncate text if it's too long
+    truncated_text, was_truncated = _truncate_text(text)
+    truncation_note = "\n\nNOTE: Text was truncated due to length - extract what you can find." if was_truncated else ""
+    
     # Build document-specific extraction prompt
     if document_type == "claim_form":
-        system_prompt = "You are an expert at extracting structured data from insurance claim forms. Extract the following fields and respond with only valid JSON using the exact field names provided. Use empty string \"\" for any field not found, never omit fields or guess values."
+        system_prompt = "You are an expert at extracting structured data from insurance claim forms. Extract the following fields and respond with only valid JSON using the exact field names provided. Use empty string \"\" for any field not found, never omit fields or guess values and never suggest any medical advices."
         
-        user_prompt = f"""Extract fields from this insurance claim form text. Required JSON structure:
+        user_prompt = f"""Extract fields from this insurance claim form text. 
+
+BILLING INSTRUCTIONS:
+- billAmount: Total amount billed by the hospital (what the hospital charged)
+- claimAmount: Amount being claimed from insurance (what's being requested from insurer)
+- If the source text only mentions one total amount without distinguishing between hospital bill and insurance claim, put that value in billAmount and leave claimAmount empty
+
+Required JSON structure:
 {{
     "claimId": "",
     "patient": {{
@@ -94,12 +134,18 @@ def extract_document(document_type: str, text: str) -> Dict[str, Any]:
 }}
 
 Text to extract from:
-{text}"""
+{truncated_text}{truncation_note}"""
 
     elif document_type == "bill":
-        system_prompt = "You are an expert at extracting billing information from medical bills. Extract the following fields and respond with only valid JSON using the exact field names provided."
+        system_prompt = "You are an expert at extracting billing information from medical bills. Extract the following fields and respond with only valid JSON using the exact field names provided. The billAmount field is REQUIRED and should contain the total amount from the bill."
         
-        user_prompt = f"""Extract billing information from this medical bill text. Required JSON structure:
+        user_prompt = f"""Extract billing information from this medical bill text. Look for:
+- Total billing amount (may be labeled as "Total Amount", "Bill Amount", "Total Billing Amount", "Grand Total", "Amount Due", etc.)
+- Individual itemized charges if present (but billAmount is required even without itemization)
+
+IMPORTANT: You MUST extract the billAmount. Look for any monetary value that represents the total cost.
+
+Required JSON structure:
 {{
     "itemizedCharges": [
         {{"description": "", "amount": ""}}
@@ -108,12 +154,16 @@ Text to extract from:
 }}
 
 Text to extract from:
-{text}"""
+{truncated_text}{truncation_note}"""
 
     elif document_type == "discharge_summary":
         system_prompt = "You are an expert at extracting information from hospital discharge summaries. Extract the following fields and respond with only valid JSON using the exact field names provided."
         
-        user_prompt = f"""Extract discharge summary information from this text. Required JSON structure:
+        user_prompt = f"""Extract discharge summary information from this text.
+
+IMPORTANT: treatmentGiven must be a single comma-separated string, never a list. If multiple treatments are mentioned, combine them with commas.
+
+Required JSON structure:
 {{
     "treatment": {{
         "treatmentGiven": "",
@@ -127,7 +177,7 @@ Text to extract from:
 }}
 
 Text to extract from:
-{text}"""
+{truncated_text}{truncation_note}"""
 
     elif document_type == "prescription":
         system_prompt = "You are an expert at extracting prescription medication information. Extract the following fields and respond with only valid JSON using the exact field names provided."
@@ -140,7 +190,7 @@ Text to extract from:
 }}
 
 Text to extract from:
-{text}"""
+{truncated_text}{truncation_note}"""
 
     elif document_type == "medical_report":
         system_prompt = "You are an expert at extracting information from medical test reports. Extract the following fields and respond with only valid JSON using the exact field names provided."
@@ -154,7 +204,7 @@ Text to extract from:
 }}
 
 Text to extract from:
-{text}"""
+{truncated_text}{truncation_note}"""
 
     else:
         return {"error": f"Unknown document type: {document_type}"}
@@ -165,13 +215,15 @@ Text to extract from:
     # Debug information before generation
     print(f"\n=== EXTRACTION DEBUG ===")
     print(f"Document type: {document_type}")
-    print(f"Text to extract from (first 200 chars): {text[:200]}...")
+    print(f"Original text length: {len(text)} chars")
+    print(f"Truncated text length: {len(truncated_text)} chars (truncated: {was_truncated})")
+    print(f"Text to extract from (first 200 chars): {truncated_text[:200]}...")
     print(f"Model: {model_name}")
     print(f"Endpoint: {settings.SLM_ENDPOINT}")
 
     try:
-        # Send to Ollama
-        response = _send_to_ollama(model_name, full_prompt)
+        # Send to Ollama (first attempt)
+        response = await _send_to_ollama(model_name, full_prompt)
         
         if not response:
             return {"error": "No response from Ollama"}
@@ -193,7 +245,7 @@ Text to extract from:
             # Retry with stricter instruction
             retry_prompt = f"{system_prompt} Respond with ONLY the JSON object, no additional text, comments, or formatting.\n\n{user_prompt}"
             
-            retry_response = _send_to_ollama(model_name, retry_prompt)
+            retry_response = await _send_to_ollama(model_name, retry_prompt)
             
             if not retry_response:
                 return {"error": "No response from Ollama on retry"}
@@ -207,6 +259,31 @@ Text to extract from:
             except json.JSONDecodeError as e2:
                 print(f"❌ JSON parsing FAILED on retry for {document_type}: {str(e2)}")
                 return {"error": "Failed to parse JSON response after retry"}
+                
+    except ReadTimeout as e:
+        print(f"⏱️ ReadTimeout on first attempt for {document_type}: {str(e)}")
+        print(f"Retrying with same prompt...")
+        
+        # Retry once on ReadTimeout
+        try:
+            retry_response = await _send_to_ollama(model_name, full_prompt)
+            
+            if not retry_response:
+                return {"error": "No response from Ollama on ReadTimeout retry"}
+            
+            print(f"Retry response after ReadTimeout: {repr(retry_response)}")
+            
+            try:
+                extracted_data = json.loads(_clean_json_response(retry_response))
+                print(f"✅ JSON parsing SUCCESS after ReadTimeout retry for {document_type}")
+                return extracted_data
+            except json.JSONDecodeError as e2:
+                print(f"❌ JSON parsing FAILED after ReadTimeout retry for {document_type}: {str(e2)}")
+                return {"error": "Failed to parse JSON response after ReadTimeout retry"}
+                
+        except Exception as retry_e:
+            print(f"❌ EXCEPTION on ReadTimeout retry for {document_type}: {str(retry_e)}")
+            return {"error": f"ReadTimeout retry failed: {str(retry_e)}"}
             
     except Exception as e:
         print(f"❌ EXCEPTION in extract_document for {document_type}: {str(e)}")
@@ -258,7 +335,7 @@ def score_field_evidence(extracted_fields: Dict[str, Any], source_text: str) -> 
     scores["overallScore"] = overall_score
     return scores
 
-def merge_patient_extraction(patient_documents: List[Dict[str, Any]]) -> tuple[Dict[str, Any], int, int]:
+async def merge_patient_extraction(patient_documents: List[Dict[str, Any]]) -> tuple[Dict[str, Any], int, int]:
     """
     Merge extraction results from multiple documents for a single patient.
     
@@ -283,12 +360,29 @@ def merge_patient_extraction(patient_documents: List[Dict[str, Any]]) -> tuple[D
     extraction_count = 0
     empty_count = 0
     
+    # Run extractions concurrently for all documents of this patient
+    extraction_tasks = []
     for doc in patient_documents:
         doc_type = doc.get("document_type", "unknown")
         doc_text = doc.get("text", "")
+        extraction_tasks.append(extract_document(doc_type, doc_text))
+    
+    # Execute all extractions concurrently
+    extraction_results = await asyncio.gather(*extraction_tasks, return_exceptions=True)
+    
+    # Process the results
+    for i, doc in enumerate(patient_documents):
+        doc_type = doc.get("document_type", "unknown")
+        doc_text = doc.get("text", "")
         
-        # Extract fields from this document
-        extracted = extract_document(doc_type, doc_text)
+        # Get the extraction result (could be an exception)
+        extracted = extraction_results[i]
+        if isinstance(extracted, Exception):
+            print(f"❌ Exception during extraction for {doc_type}: {str(extracted)}")
+            extracted = {"error": f"Extraction failed: {str(extracted)}"}
+        elif not isinstance(extracted, dict):
+            print(f"❌ Invalid extraction result for {doc_type}: {type(extracted)}")
+            extracted = {"error": "Invalid extraction result"}
         
         if "error" not in extracted:
             # Score the extracted fields
