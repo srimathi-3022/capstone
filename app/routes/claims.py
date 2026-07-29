@@ -67,16 +67,16 @@ async def upload_claims(
     claims_col = get_claims_collection()
     await claims_col.insert_one(claim.model_dump())
 
-    audit = AuditLog(
-        claimId=claim_id,
-        action="upload_complete",
-        actorType="USER",
-        performedBy=user["sub"],
-        timestamp=now,
-        remarks=f"{len(files)} file(s) received",
-    )
+    # audit = AuditLog(
+    #     claimId=claim_id,
+    #     action="upload_complete",
+    #     actorType="USER",
+    #     performedBy=user["sub"],
+    #     timestamp=now,
+    #     remarks=f"{len(files)} file(s) received",
+    # )
     audit_col = get_audit_collection()
-    await audit_col.insert_one(audit.model_dump())
+    # await audit_col.insert_one(audit.model_dump())
 
     # run quality check on each saved PDF
     quality_results = []
@@ -87,27 +87,27 @@ async def upload_claims(
             result = check_quality(filepath)
             quality_results.append(result)
 
-            quality_audit = AuditLog(
-                claimId=claim_id,
-                action="QUALITY_CHECK",
-                actorType="SYSTEM",
-                performedBy="system",
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                remarks=f"Pages: {result['total_pages']}, Overall: {result['quality']}, Issues: {result['issues']}, Page details: " + str([f"P{p['page']}:{p['quality']}" for p in result['pages']]),
-            )
-            await audit_col.insert_one(quality_audit.model_dump())
+            # quality_audit = AuditLog(
+            #     claimId=claim_id,
+            #     action="QUALITY_CHECK",
+            #     actorType="SYSTEM",
+            #     performedBy="system",
+            #     timestamp=datetime.now(timezone.utc).isoformat(),
+            #     remarks=f"Pages: {result['total_pages']}, Overall: {result['quality']}, Issues: {result['issues']}, Page details: " + str([f"P{p['page']}:{p['quality']}" for p in result['pages']]),
+            # )
+            # await audit_col.insert_one(quality_audit.model_dump())
 
             if result["quality"] == "poor":
                 processed_path, before_q, after_q = preprocess(filepath, result["issues"])
-                preprocess_audit = AuditLog(
-                    claimId=claim_id,
-                    action="PREPROCESSING_APPLIED",
-                    actorType="SYSTEM",
-                    performedBy="system",
-                    timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"Fixes applied: {result['issues']}, BEFORE: pages={before_q['total_pages']} quality={before_q['quality']}, AFTER: pages={after_q['total_pages']} quality={after_q['quality']}, issues_remaining: {after_q['issues']}",
-                )
-                await audit_col.insert_one(preprocess_audit.model_dump())
+                # preprocess_audit = AuditLog(
+                #     claimId=claim_id,
+                #     action="PREPROCESSING_APPLIED",
+                #     actorType="SYSTEM",
+                #     performedBy="system",
+                #     timestamp=datetime.now(timezone.utc).isoformat(),
+                #     remarks=f"Fixes applied: {result['issues']}, BEFORE: pages={before_q['total_pages']} quality={before_q['quality']}, AFTER: pages={after_q['total_pages']} quality={after_q['quality']}, issues_remaining: {after_q['issues']}",
+                # )
+                # await audit_col.insert_one(preprocess_audit.model_dump())
                 final_path = processed_path
             else:
                 final_path = filepath
@@ -119,16 +119,16 @@ async def upload_claims(
                 # Normalize the extracted text
                 normalized_text = normalize_text(extracted_text)
                 
-                # Log normalization
-                norm_audit = AuditLog(
-                    claimId=claim_id,
-                    action="NORMALIZATION_DONE",
-                    actorType="SYSTEM", 
-                    performedBy="system",
-                    timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"BEFORE: {extracted_text[:100]}... | AFTER: {normalized_text[:100]}..."
-                )
-                await audit_col.insert_one(norm_audit.model_dump())
+                # # Log normalization
+                # norm_audit = AuditLog(
+                #     claimId=claim_id,
+                #     action="NORMALIZATION_DONE",
+                #     actorType="SYSTEM", 
+                #     performedBy="system",
+                #     timestamp=datetime.now(timezone.utc).isoformat(),
+                #     remarks=f"BEFORE: {extracted_text[:100]}... | AFTER: {normalized_text[:100]}..."
+                # )
+                # await audit_col.insert_one(norm_audit.model_dump())
                 
 
                 
@@ -142,27 +142,27 @@ async def upload_claims(
                 pdf_doc.close()
                 
                 # Log successful OCR
-                ocr_audit = AuditLog(
-                    claimId=claim_id,
-                    action="OCR_COMPLETED",
-                    actorType="SYSTEM",
-                    performedBy="system",
-                    timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"OCR completed for {page_count} pages, text preview: {normalized_text[:100]}..."
-                )
-                await audit_col.insert_one(ocr_audit.model_dump())
+                # ocr_audit = AuditLog(
+                #     claimId=claim_id,
+                #     action="OCR_COMPLETED",
+                #     actorType="SYSTEM",
+                #     performedBy="system",
+                #     timestamp=datetime.now(timezone.utc).isoformat(),
+                #     remarks=f"OCR completed for {page_count} pages, text preview: {normalized_text[:100]}..."
+                # )
+                # await audit_col.insert_one(ocr_audit.model_dump())
                 
             except Exception as ocr_error:
                 # Log OCR failure but don't fail the entire pipeline
-                ocr_fail_audit = AuditLog(
-                    claimId=claim_id,
-                    action="OCR_FAILED",
-                    actorType="SYSTEM",
-                    performedBy="system",
-                    timestamp=datetime.now(timezone.utc).isoformat(),
-                    remarks=f"OCR failed: {str(ocr_error)}"
-                )
-                await audit_col.insert_one(ocr_fail_audit.model_dump())
+                # ocr_fail_audit = AuditLog(
+                #     claimId=claim_id,
+                #     action="OCR_FAILED",
+                #     actorType="SYSTEM",
+                #     performedBy="system",
+                #     timestamp=datetime.now(timezone.utc).isoformat(),
+                #     remarks=f"OCR failed: {str(ocr_error)}"
+                # )
+                # await audit_col.insert_one(ocr_fail_audit.model_dump())
                 all_extracted_text.append("")  # Add empty text for failed OCR
 
         # Update claim with OCR text
@@ -177,15 +177,15 @@ async def upload_claims(
             doc_type_summary = ", ".join([f"{doc_type}({doc_types.count(doc_type)})" 
                                          for doc_type in set(doc_types)])
             
-            classification_audit = AuditLog(
-                claimId=claim_id,
-                action="CLASSIFICATION_DONE",
-                actorType="SYSTEM",
-                performedBy="system", 
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                remarks=f"Found {len(classified_docs)} documents: {doc_type_summary}"
-            )
-            await audit_col.insert_one(classification_audit.model_dump())
+            # classification_audit = AuditLog(
+            #     claimId=claim_id,
+            #     action="CLASSIFICATION_DONE",
+            #     actorType="SYSTEM",
+            #     performedBy="system", 
+            #     timestamp=datetime.now(timezone.utc).isoformat(),
+            #     remarks=f"Found {len(classified_docs)} documents: {doc_type_summary}"
+            # )
+            # await audit_col.insert_one(classification_audit.model_dump())
             
             # Group documents by patient
             patient_groups = group_by_patient(classified_docs)
@@ -194,45 +194,108 @@ async def upload_claims(
             patient_count = len(patient_groups["patients"])
             unmatched_count = len(patient_groups["unmatched"])
             
-            grouping_audit = AuditLog(
-                claimId=claim_id,
-                action="PATIENT_GROUPING_DONE",
-                actorType="SYSTEM",
-                performedBy="system",
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                remarks=f"Found {patient_count} distinct patients, {unmatched_count} unmatched documents"
-            )
-            await audit_col.insert_one(grouping_audit.model_dump())
+            # grouping_audit = AuditLog(
+            #     claimId=claim_id,
+            #     action="PATIENT_GROUPING_DONE",
+            #     actorType="SYSTEM",
+            #     performedBy="system",
+            #     timestamp=datetime.now(timezone.utc).isoformat(),
+            #     remarks=f"Found {patient_count} distinct patients, {unmatched_count} unmatched documents"
+            # )
+            # await audit_col.insert_one(grouping_audit.model_dump())
+
+            # Create separate claims for each patient
+            created_claims = []
+            
+            for patient_group in patient_groups["patients"]:
+                # Generate unique claim ID for this patient
+                patient_claim_id = f"CLM-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6]}"
+                
+                # Extract patient documents text
+                patient_documents_text = []
+                for doc in patient_group["documents"]:
+                    patient_documents_text.append(doc["text"])
+                
+                patient_combined_text = f"\n\n{PAGE_SEPARATOR}\n\n".join(patient_documents_text)
+                
+                # Create claim record for this patient
+                patient_claim = Claim(
+                    claimId=patient_claim_id,
+                    processingStatus=PROCESSING,
+                    uploadedBy=user["sub"],
+                    ocrText=patient_combined_text,
+                    createdAt=now,
+                    updatedAt=now,
+                )
+                
+                # Save patient claim to database
+                await claims_col.insert_one(patient_claim.model_dump())
+                
+                # Log patient claim creation
+                patient_claim_audit = AuditLog(
+                    claimId=patient_claim_id,
+                    action="PATIENT_CLAIM_CREATED",
+                    actorType="SYSTEM",
+                    performedBy="system",
+                    timestamp=now,
+                    remarks=f"Created claim for patient: {patient_group['patient_name']}, key: {patient_group['patient_key']}, documents: {len(patient_group['documents'])}"
+                )
+                await audit_col.insert_one(patient_claim_audit.model_dump())
+                
+                created_claims.append({
+                    "claim_id": patient_claim_id,
+                    "patient_key": patient_group["patient_key"],
+                    "patient_name": patient_group["patient_name"],
+                    "documents_count": len(patient_group["documents"]),
+                    "document_types": [doc["document_type"] for doc in patient_group["documents"]]
+                })
+
+            # Handle unmatched documents (attach to original claim)
+            if patient_groups["unmatched"]:
+                unmatched_text = []
+                for doc in patient_groups["unmatched"]:
+                    unmatched_text.append(doc["text"])
+                unmatched_combined_text = f"\n\n{PAGE_SEPARATOR}\n\n".join(unmatched_text)
+                
+                # Update original claim with unmatched documents
+                await claims_col.update_one(
+                    {"claimId": claim_id},
+                    {"$set": {"ocrText": unmatched_combined_text, "updatedAt": now}}
+                )
+            else:
+                # Delete original claim if all documents were matched to patients
+                await claims_col.delete_one({"claimId": claim_id})
         else:
             patient_groups = {"patients": [], "unmatched": []}
-        
-        await claims_col.update_one(
-            {"claimId": claim_id},
-            {"$set": {"ocrText": combined_ocr_text, "updatedAt": datetime.now(timezone.utc).isoformat()}}
-        )
+            created_claims = []
+            # No patients found, keep original claim with all text
+            await claims_col.update_one(
+                {"claimId": claim_id},
+                {"$set": {"ocrText": combined_ocr_text, "updatedAt": now}}
+            )
 
     except Exception as e:
         traceback.print_exc()
-        fail_audit = AuditLog(
-            claimId=claim_id,
-            action="PIPELINE_FAILED",
-            actorType="SYSTEM",
-            performedBy="system",
-            timestamp=datetime.now(timezone.utc).isoformat(),
-            remarks=f"{type(e).__name__}: {str(e)}",
-        )
-        await audit_col.insert_one(fail_audit.model_dump())
+        # fail_audit = AuditLog(
+        #     claimId=claim_id,
+        #     action="PIPELINE_FAILED",
+        #     actorType="SYSTEM",
+        #     performedBy="system",
+        #     timestamp=datetime.now(timezone.utc).isoformat(),
+        #     remarks=f"{type(e).__name__}: {str(e)}",
+        # )
+        # await audit_col.insert_one(fail_audit.model_dump())
         raise HTTPException(status_code=500, detail=f"Pipeline failed: {type(e).__name__}: {str(e)}")
 
     return {
         "job_id": job_id,
-        "claim_id": claim_id,
-        "status": "Processing",
+        "original_claim_id": claim_id,
+        "status": "Processing", 
         "files_received": len(files),
-        "quality_check": quality_results,
-        "text": combined_ocr_text,
-        "all_extracted_text": all_extracted_text,
-        "patient_groups": patient_groups,
+        # "quality_check": quality_results,
+        "patient_claims": created_claims if 'created_claims' in locals() else [],
+        "unmatched_documents": len(patient_groups.get("unmatched", [])),
+        "total_patients_found": len(patient_groups.get("patients", []))
     }
 
 
