@@ -1,7 +1,7 @@
 import re
 from app.pipeline.ocr import PAGE_SEPARATOR
 
-def classify_documents(text_with_separators):
+async def classify_documents(text_with_separators):
     # Split by page separator
     if PAGE_SEPARATOR in text_with_separators:
         documents = text_with_separators.split(PAGE_SEPARATOR)
@@ -31,29 +31,62 @@ def classify_single_document(text):
     header = text[:500].upper()
     full_text_upper = text.upper()
     
-    # Check for claim form (highest priority)
+    # Check for claim form
     if re.search(r'CLAIM\s+FORM|CLAIM\s+ID|INSURANCE\s+CLAIM', header):
-        return "claim_form"
+        return "charge_posting"
+        
+    # Check for copay log
+    if (re.search(r'ACCOUNTS\s+RECEIVABLES|COPAY\s+LOG', full_text_upper) or
+        (re.search(r'ACCOUNT', full_text_upper) and 
+         re.search(r'INS\b|INSURANCE', full_text_upper) and 
+         re.search(r'CASH', full_text_upper) and 
+         (re.search(r'CREDIT\s+CARD', full_text_upper) or re.search(r'CC\b', full_text_upper)) and 
+         re.search(r'CHECK', full_text_upper))):
+        return "copay_log"
+
+    # Check for demographic sheet
+    if (re.search(r'PATIENT\s+INFORMATION', full_text_upper) and 
+        re.search(r'GUARANTOR', full_text_upper) and 
+        re.search(r'INSURANCE', full_text_upper)):
+        return "charge_posting"
+        
+    # Check for face sheet
+    if (re.search(r'FACE\s*SHEET', full_text_upper) or 
+        re.search(r'ADMISSION\s*RECORD', full_text_upper) or
+        (re.search(r'PATIENT\s+NUMBER', full_text_upper) and 
+         re.search(r'GUARANTOR', full_text_upper) and 
+         re.search(r'ADMITTING\s+DIAGNOSIS', full_text_upper))):
+        return "charge_posting"
+
+    # Check for charge posting (standard tabular)
+    if (re.search(r'PATIENT:', full_text_upper) and 
+        re.search(r'DOCTOR:', full_text_upper) and 
+        re.search(r'PROCEDURE\s+SERVFROM\s+THRU', full_text_upper)):
+        return "charge_posting"
+        
+    # Check for Superbill format (also treated as charge posting)
+    if "ENCOUNTER SUPERBILL" in full_text_upper or re.search(r'CHARGES\s*:', full_text_upper):
+        return "charge_posting"
     
-    # Check for discharge summary
-    if (re.search(r'DISCHARGE\s+SUMMARY', full_text_upper) or 
-        (re.search(r'DIAGNOSIS', full_text_upper) and 
-         re.search(r'DISCHARGE\s+DATE', full_text_upper))):
-        return "discharge_summary"
+    # Reconciliation Report (charge-posting format from practice management systems)
+    if re.search(r'RECONCILIATION\s+REPORT', full_text_upper):
+        return "charge_posting"
     
-    # Check for prescription
-    if (re.search(r'PRESCRIPTION|Rx\b', full_text_upper) or
-        re.search(r'\d+\s*mg|\d+\s*ml|\d+\s*tablets?|take\s+\d+|dosage', full_text_upper)):
-        return "prescription"
+    # EOB / Remittance Advice — map to payment posting
+    if (re.search(r'REMITTANCE\s+ADVICE|EXPLANATION\s+OF\s+BENEFIT', full_text_upper) or
+        re.search(r'CONTRACTUAL\s+(ADJUST|AMOUNT|OR\s+WRITE.?OFF)|WRITE.?OFF', full_text_upper) or
+        re.search(r'CHECK/EFT|CHECK AMOUNT|CHECK\s+NUMBER|PAYER\s+NAME.*PROVIDER|INSURANCE\s+COMPANY', full_text_upper, re.DOTALL)):
+        return "eob"
     
-    # Check for medical report
-    if re.search(r'MEDICAL\s+REPORT|LAB\s+RESULTS?|TEST\s+RESULTS?|PATHOLOGY', full_text_upper):
-        return "medical_report"
+
     
-    # Check for bill (lower priority to avoid false positives with claim forms)
-    if (re.search(r'ITEMIZED\s+CHARGES|BILLING\s+AMOUNT|TOTAL\s+BILL|INVOICE', full_text_upper) and
-        not re.search(r'CLAIM\s+FORM|INSURANCE\s+CLAIM', header)):
-        return "bill"
+    # Check for patient list
+    if re.search(r'PRINTED\s+PATIEN.\s+LIST', full_text_upper) or re.search(r'PATIEN.\s+LIST', full_text_upper):
+        return "patient_list"
+
+    # Check for physician rounds report
+    if re.search(r'PHYSICIAN\s+ROUNDS\s+REPORT', full_text_upper):
+        return "rounds_report"
     
     return "unknown"
 

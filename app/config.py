@@ -10,12 +10,12 @@ class Settings:
     JWT_SECRET: str = os.getenv("JWT_SECRET", "")
     JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
     JWT_EXPIRY_MINUTES: int = int(os.getenv("JWT_EXPIRY_MINUTES", "60"))
-    SLM_MODEL_NAME: str = os.getenv("SLM_MODEL_NAME", "phi-4-mini")
+    SLM_MODEL_NAME: str = os.getenv("SLM_MODEL_NAME", "qwen2.5:3b")
     SLM_ENDPOINT: str = os.getenv("SLM_ENDPOINT", "http://localhost:11434")
     AWS_ACCESS_KEY_ID: str = os.getenv("AWS_ACCESS_KEY_ID", "")
     AWS_SECRET_ACCESS_KEY: str = os.getenv("AWS_SECRET_ACCESS_KEY", "")
     AWS_REGION: str = os.getenv("AWS_REGION", "us-east-1")
-    MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "50"))
+    MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "100"))
     TEMP_DIR: str = os.getenv("TEMP_DIR", "./tmp/claims_processing")
 
     def validate(self):

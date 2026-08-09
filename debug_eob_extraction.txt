@@ -1,0 +1,358 @@
+
+
+=== EOB TEXT ===
+[PAGE 3]
+20241226B0A 4153 J865 44441 Page 1 of 2 J865 [7,212] 1 of 1
+417 VIVA 20TH MEDICARE ST N STE 1100
+BIRMINGHAM AL 35203-3216
+Forwarding Service Requested Remittance Advice
+ALL FOR AADC 350 Paid Date: 12/23/2024
+TIMOTHY PB-DSM-31-ENV P WEIRICH 7212 MDPC 21
+2828 SUITE HIGHWAY 114 31 SOUTH
+DECATUR AL 35603-1538
+Claim No: 0112192456826 Enrollee: BARRON, WINFRED F. Patient: BARRON, WINFRED F. Provider #:G02749
+Enrollee No: 5011022600 Pat #: :000008590223 Provider:TIMOTHY P. WEIRICH, MD
+of Dates Service Service Code + Charged Amount Max Allowed Fee Charges Denied Discount Provider Amount Prepaid Deductible Amount Amount CoPay Coinsurance Amount Amount COB Sequestration Amount Amount Paid Reason Code
+12/16-12/16/2024 Mod 96372 Code $35.00 $13.08 $0.00 $21.92 $0.00 $0.00 $0.00 $0.00 $0.00 $0.26 $12.82 E!
+Claim Totals $35.00 $13.08 $0.00 $21.92 $0.00 $0.00 $0.00 $0.00 $0.00 $0.26 $12.82
+Patient Responsibility: $0.00
+Charged Amount Max Allowed Fee Charges Denied Discount Provider Amount Prepaid Deductible Amount Amount CoPay Coinsurance Amount Amount COB Sequestration Amount Amount Paid
+$35.00 $13.08 $0.00 $21.92 $0.00 $0.00 $0.00 $0.00 $0.00 $0.26 $12.82
+WELLS FARGO 61-81620/01358 0001799362
+Viva 417 20th Health Street North Suite 1100 BIRMINGHAM, AL Date 12/23/2024
+Birmingham AL 35203 AMOUNT
+V#: 463384355 $12.82
+PAY ***TWELVE DOLLARS AND 82 CENTS***
+ORDER TO THE OF TIMOTHY P WEIRICH MDPC
+Brad Rollon
+Authorized Signature
+⑈1799362⑈ ⑆121000248⑆ 2000586476169⑈
+
+[PAGE 5]
+20241226B0A 1264 J866 41194 J866 [2,665] 2 of 3
+CVS Accendo part of the Insurance CVS Health® Company family of companies and Aetna Affiliate Senior Supplemental Insurance
+Health. Lexington, PO Box 14770 KY 40512-4770 services For call center visit us directory at aetnaseniorproducts.com & other provider online [DR-CC]
+Statement Summary
+TIMOTHY P WEIRICH, MD PC Check Payment Number Date 12/27/2024
+2828 DECATUR HWY AL 31ST 35603 S 114 Total Charge $299.00
+Contractual Other Obligation $127.51 $0.00
+Co-Ins Payer $0.00
+Co-Pay Deductible $0.00 $0.00
+Non Patient Covered May Be Billed $149.00 $149.00
+Interest Federal Backup Withhholding $0.00 $0.00
+Total Claim Payment $22.49
+Payment Modality Printed Virtual Credit Card
+Payment ID 597094897
+Tax Patient ID: Name: 463384355 MARGARET STIDHAM Patient Member Acct Number: #: 000117780007 ACC0003035 Claim Check Number: Number: 0020117176 266855763 Provider Check Date: NPI: 1548693641 12/20/24
+Network:
+Service Date Procedure Code Remark Code Charge Total Contractual Obligation Other Payer Co-Ins Co-Pay Deductible Covered Non May Patient Be Payment Net
+Billed
+12/03/24-12/03/24 99214 0001 $150.00 $0.00 $127.51 $0.00 $0.00 $0.00 $0.00 $0.00 $22.49
+12/03/24-12/03/24 99397 5004 $149.00 $0.00 $0.00 $0.00 $0.00 $0.00 $149.00 $149.00 $0.00
+Total: $299.00 $0.00 $127.51 $0.00 $0.00 $0.00 $149.00 $149.00 $22.49
+Federal Backup Witholding: Interest: $0.00 $0.00
+Total Claim Payment: $22.49
+Remark Code Summary
+Remark Code Remark Description
+0001 This Benefits service are approved. Medicare eligible service.
+5004 was not a
+real-time FOR REAL-TIME from ELIGIBILITY Practice Management AND CLAIM System. STATUS - Use Payer ID AESSI to submit eligibility, benefit (EDI 270) and claim status (EDI 276) inquiries
+You can also check your eligibility, claim status, download EOBs and view payments on our provider portal at www.aetnaseniorproducts.com.
+
+[PAGE 9]
+003453 CHAMPVA Program EXPLANATION OF BENEFITS
+ATTN: Claims
+PO BOX 469063 Colorado CHAMPVA
+Denver, 80246-9063
+REMARKS/CODES This is a statement below. of the For action claims taken requiring on your additional claim. Please information review the
+resubmit your claim with the requested information within one year from you may the
+documentation, date of this notice. please If you submit require a written assistance request obtaining and include the requested the contact
+website information with for questions the party concerning that holds your the records. claim. Please contact us or visit our
+TIMOTHY P WEIRICH 38 1-800-733-8387 CFR 17.270- 17.278 www.va.gov/communitycare (Authority: 38 USC 1781)
+ATTN: 2828 HIGHWAY Accounts Receivable Patient: BARCAL,STACIA N Date: 12/16/24
+DECATUR, 31 S 114 Member#: PATIENT SSN
+AL 356031538
+YR Deductible Indiv.
+24 $ 0.00 $ 0.00 Family
+24 CAT $ Cap 0.00 Accrual
+Information only, no check enclosed. ZPBINT 7415Z445781
+003453-1-1 Control Number From Dates of Service To Code/Modifier/Multiplier Description of Service Amount Amount Amt Not Remarks/Codes
+Billed Allowed Covered
+000054290067 004718583300 12/04/24 12/04/24 12/04/24 12/04/24 99214 3078F OFFICE DIAST BP O/P <80 EST MM MOD HG $ $ 150.00 0.00 $ $ 0.00 0.00 $ $ 150.00 299
+12/04/24 12/04/24 3075F SYST BP GE 130 - 13 $ 0.00 $ 0.00 $ 0.00 0.00 299 299
+OHI PAID: $76.92 PATIENT PAID: $0.00 CLAIM TOTAL: $ 150.00 $ 0.00 $ 150.00 356 371
+00003566 TOTAL PAYMENTS: TO PROVIDER $0.00 TO PATIENT $0.00
+1/356: REMARKS/CODES: REMINDER - MAIL CLAIMS TO: CHAMPVA, PO Box 469064, DENVER, CO 80246-9064
+1/N854: 1/371: WHEN YOU MUST RESUBMITTING EXHAUST ALL CLAIMS APPEALS YOU MUST LEVELS ATTACH WITH THE YOUR CHAMPVA PRIMARY EOB HEALTH FOR PROPER INSURANCE PROCESSING. BEFORE
+1/299: THE BILLING PROVIDER IS NOT ELIGIBLE TO RECEIVE PAYMENT FOR THE SERVICE BILLED. WE MAY CONSIDER YOUR CLAIM FOR REIMBURSEMENT.
+Department of
+VA FORM 10-7959B Veterans Affairs Page 1 of 1
+JUL 2006
+
+[PAGE 11]
+P7229028001 PHYSICIANS Electronic Payment LIFE INSURANCE Clearinghouse COMPANY Physicians Physicians Mutual Life Insurance Insurance Company Company Tran Nbr: 352744287
+PHYSICIANS SELECT INSURANCE COMPANY 2600 Toll-Free Physicians Dodge Number: Street Select 800-228-9100 PO Box Insurance 2018 Omaha, Fax Company Number: NE 68131-2018 402-633-1088 Card Value: $22.49
+2600 DODGE STREET OMAHA NE 68131-26 PhysiciansMutual.com Date: 12/18/2024
+Forwarding Service Requested 202412190127
+ALL FOR AADC 350 Visa Purchasing Virtual Card
+2589 0.3820 AB 0.590 F
+WEIRICH, TIMOTHY P MD 49 Account Number OF -
+2828 DECATUR, HIGHWAY AL 31 35603-1538 s STE 114 4288 8929 2539 5613 -
+CVV Good Thru 2589
+634 03/25 ENV
+This Limited card Use is issued by Sutton Bank, Member FDIC, VISA
+pursuant to a license from Visa U.S.A Inc.
+Questions Regarding This Method of Payment? Visit echovcards.com
+Your name, WEIRICH, TIMOTHY PMD, and Tax ID have been verified by the
+IRS.
+Tax ID: 463384355 EPC Draft #. 352744287 Payment Date 12/18/2024 Page 1 of 2
+Service Date From Service To Date Explanation Code Charge Total Discount Provider Other Payment Plan Adjustment Other Patient Obligation Net Amount Payment
+Provider: TIMOTHY P WEIRICH, MD PC Patient Name: PAULA BATCHELOR Co-Ins Draft Co-Pay #: Deductible 835/33204566 Non-Cov
+Network: Policyowner Name: PAULA BATCHELOR Claim Patient Number: Acct #: 000030200056 MFE29450 Customer Policy #: Service 730018488 #: 800-228-9100
+11/20/2024 11/20/2024 45 150.00 0.00 0.00 127.51 0.00 0.00 0.00 0.00 22.49
+Total: 150.00 0.00 0.00 127.51 0.00 0.00 0.00 0.00 22.49
+Statement Summary Net Amount Payment
+Physicians Mutual/Physicians Administered By Life/Physicians Select 22.49
+45 Code Charges Description Exceed Fee Schedule Maximum or Contracted Fee Arrangement
+which If we did not include pay some the Medicare of the above Part services, B deductible. it is because the patient does not have coverage for the expense incurred,
+may
+Payment technology licensed under U.S. Patent RE43904 and U.S. Patent RE44478.
+
+[PAGE 15]
+WellCare of Alabama, Inc. Page 2 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+PLEASE REVIEW LAST PAGE OF THIS DOCUMENT FOR FURTHER DESCRIPTION OF EXPLANATION CODES
+Remittance Advice
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+Dates of Procedure/Modifier Billed Procedure/Modifier Paid Billed Units Units Paid Denied Units Billed Allowed Amount Co-Pay Amount Co-Ins Deductible Amount Carrier Other 2% Mandate CMS CMS Penalty MIPS Adj/ Paid Explanation Code
+Service
+Provider: WEIRICH TIMOTHY NPI#: 1013947704 Provider ID#: N473527 Patient ID#: 39146128 DRG Code: Total PR: 0.00
+Member: BLAGBURN STEPHEN Clm#: 3097885320 Interest: 0.00 Add-on: 0.00 Pt Acct: 000107280032 Clm Lvl PR: 0.00
+12/11/2024 99213 OFFICE OR OTH OUTP 99213 OFFICE OR OTH 1 1 0 125.00 83.66 0.00 33.46 0.00 0.00 1.00 -3.13 0.00 46.07 PR209 PCFSC CO40% ADJN
+OUTP CO 45 CO 237
+N782
+125.00 83.66 0.00 33.46 0.00 0.00 1.00 -3.13 0.00 46.07 T101 20241219B0A
+30004 J145
+PER REGULATORY OR AGREEMENT PROVIDER CANNOT BILL PATIENT
+Provider Totals
+Provider Name NPI # Provider # Billed Allowed Co-Pay Co-Ins Deductible Other Interest 2% Mandate CMS CMS MIPS Adj/ Paid
+Amount Amount Amount Carrier Paid Penalty
+WEIRICH TIMOTHY 1548693641 1013947704 125.00 83.66 0.00 33.46 0.00 0.00 0.00 1.00 -3.13 0.00 46.07
+Billed Allowed Co-Pay Co_Ins Deductible Other Interest 2% Mandate CMS CMS MIPS Adj/ Paid
+Vendor Totals Amount Amount Amount Carrier Paid Penalty
+125.00 83.66 0.00 33.46 0.00 0.00 0.00 1.00 -3.13 0.00 46.07
+J145
+[14,428]
+[-CC] of 2
+4
+
+[PAGE 16]
+WellCare of Alabama, Inc. Page 3 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+Explanation of Payment Codes and Comments
+ADJN MACRA NEGATIVE AMOUNT
+CO40% COINSURANCE 40%
+PCFSC PRICED PER FEE SCHEDULE RATE
+PR209 PER REGULATORY OR AGREEMENT PROVIDER CANNOT BILL PATIENT
+CO 45 Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement. Usage: This adjustment amount cannot equal the total service or claim charge amount; and
+depending must not duplicate provider adjustment amounts (payments and contractual reductions) that have resulted from prior payer(s) adjudication. (Use only with Group Codes PR or CO
+upon liability)
+CO 237 Legislated/Regulatory Penalty. At least one Remark Code must be provided (may be comprised of either the NCPDP Reject Reason Code, or Remittance Advice Remark Code that is not
+an ALERT.)
+PI 253 Sequestration reduction in federal payment
+PR 2 Coinsurance Amount
+N782 Alert: Patient is a Medicaid/ Qualified Medicare Beneficiary. Review your records for any wrongfully collected coinsurance. This amount may be billed to a subsequent payer.
+prosecuted In compliance under with applicable 42 CFR 455.18 Federal and and/or 455.19, I understand that payment and satisfaction of this claim will be from Federal and State funds, and that any false claims, statements, documents, or concealment of material fact, may be
+State laws.
+CODE PR209 PLEASE READ: If code appears on this statement, this DSNP member is cost share protected per federal and state guidelines and via your provider contract with WellCare. If an amount is listed in the Total PR section
+associated along with with code this PR209 code you cannot will receive bill member for this cost share. Submit this document and the claim to the beneficiary's Managed Medicaid plan for payment. If your provider agreement includes a capitated payment for any services
+you no additional payment to cover the PR amount.
+Medicaid providers must submit requests for appeal within 90 days of the date of this notice.
+member's Appeals and identification requests for number, reconsideration date of service(s), of a denial determination must be submitted in writing to the address identified below and include at a minimum: a summary of the appeal or reconsideration of request, services the rendered. member's name,
+reason(s) why the denial should be reversed and copies of related documentation and/or applicable medical records to support appropriateness the
+Appeals and requests for reconsideration for medical necessity or authorization related issues should be sent to: Appeals Department, PO Box 31368, Tampa, FL 33631-3368.
+they In accordance could collect with if 42 the C.F.R. beneficiary $422.214, non-contracted providers are prohibited from balance billing members for covered Medicare services and must accept as payment in full from a Medicare Advantage health plan the amounts that
+were enrolled in original Medicare.
+
+[PAGE 17]
+WellCare of Alabama, Inc. Page 4 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+Contracted providers participating in provider network(s) for Medicare Advantage plans may request an appeal of a denial determination. Appeals must be submitted within 90 days of the date on this remittance advice.
+Pursuant to federal regulations governing the Medicare Advantage waiver program, of liability non-contracted (WOL) providers may request reconsideration of a Medicare Advantage plan denial determination. Requests for reconsideration must be submitted
+within https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/2012241010-xv-model_waiverofliabiliy_ma_feb2019v508.p 60 days of the date on this remittance advice and a signed statement will be required.
+https://www.cms.gov/Medicare/Appeals-and-Grievances/MMCAG/Downloads/Model-Waiver-of-Liability_Feb2019v508.zip
+Codes Address
+All claim inquiries or disputes for codes not Claims Department
+listed in the rows below (including RV059) PO Box 31370 1011 20241219B0A
+Tampa, FL 33631-3370 300044 stif
+LT###, RVLT# CCR
+PO Box 31394
+Tampa, FL 33631-3394
+Medical records required. The allowed timeframe to submit medical records and any disputes is based on your state
+specific dispute guidelines. Your state timeframe can be found in the state specific Quick Reference Guide (QRG) on
+WellCare.com. Disputes and requests for reconsideration related to Explanation of Payment Codes and Comments
+beginning with LT212 must be submitted in writing to the appropriate address/fax identified above and include at
+minimum: a summary of the dispute request, the member's name, member's identification number, date of service(s),
+reason(s) why the denial should be reversed and copies of related documentation and all applicable medical records
+related to both stays to support appropriateness of the services rendered.
+J145
+[14,428]
+[-CC] of 3
+4
+
+
+=== EOB TEXT ===
+[PAGE 18]
+WellCare of Alabama, Inc. Page 5 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+CE###, IH###, MK###, PD###, DN250, Payment Policy
+CV### or ERLOC Disputes Department
+PO BOX 31426
+Tampa, FL 33631-3426
+For CV### reason codes: Medical records are required. The allowed timeframe to submit medical records and any
+disputes is based on your state specific dispute guidelines. Your state timeframe can be found in the state specific Quick
+Reference Guide (QRG) on WellCare.com.
+CPI## Mail all medical records and first level disputes related to Explanation of Payment Codes CPI##
+By Mail (U.S. Postal Service)
+OPTUM
+P.O. Box 52846
+Philadelphia, PA 19115
+By Delivery Services (FedEx, UPS)
+OPTUM
+458 Pike Rd
+Huntingdon Valley, PA 19006
+Phone: 1-844-458-6739
+Medical records/or any documentation related to the service provided required. For personal care
+services, please also include time sheets.
+RV### (Except RV059, RV213, RVPI#, Recovery
+RVLT#) PO BOX 31658
+Tampa, FL 33631-3658
+
+[PAGE 19]
+WellCare of Alabama, Inc. Page 6 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+DN227, DN228, or RV213 Attn: WellCare Clinical Chart Validation
+COTIVITI
+Hillcrest III Building
+731 Arbor Way, Suite 150,
+Blue Bell, PA 19422
+Phone: 1-203-202-6107
+Fax: 1-203-202-6607
+Appeals and requests for reconsideration related to Explanation of Payment Codes and
+Comments beginning with DN227, DN228 or RV213 must be submitted
+in writing to the appropriate address/fax identified above and include a minimum: a Tot 20241219B0A
+summary of the appeal or reconsideration request, the member's name, 30004 J145
+member's identification number, date of service(s), reason(s) why the denial should be
+reversed and copies of related documentation and all applicable
+medical records related to both stays to support appropriateness of the services rendered.
+DN001, DN004, DN038, DN039, WellCare of Kentucky
+VSTEX, DMNNE, HRM16, Attn: Appeals Department
+KYREC 13551 Triton Park Blvd., Suite 1200
+Louisville, KY 40223
+This is not an all-encompassing list of Appeals codes. Anything else related to authorization, or medical necessity that is
+in question should be sent to the Appeals PO Box with all substantiating information like a summary of the appeal,
+relevant medical records and member specific information. If the provider is non-contracted a waiver of liability must also
+be executed prior to an appeal review.
+SYSTRIGE Retrospective Review
+PO Box 31406
+Tampa, FL 33631
+J145
+[14,428]
+[-CC] of 4
+4
+
+[PAGE 20]
+WellCare of Alabama, Inc. Page 7 of 7
+P.O. BOX 31370 wellcare
+TAMPA, FL 33631
+Payee: TIMOTHY P WEIRICH MD PC Check Date: 12/18/2024 Tax ID: 463384355 NPI#: 1548693641
+Check Number: 1000170684 Check Amount: $46.07 Vendor: 1065450 LOB: ABL
+RVPI# PICRA DRG Validation
+PO Box 31416
+Tampa, FL 33631-3416
+Medical records required. The allowed timeframe to submit medical records and any disputes is based on your state
+specific dispute guidelines. Your state timeframe can be found in the state specific Quick Reference Guide (QRG) on
+WellCare.com. Disputes and requests for reconsideration must be submitted in writing to the appropriate address/fax
+identified above and include at minimum: a summary of the dispute request, the member's name, member's identification
+number, date(s) of service(s), reason(s) why the denial should be reversed and copies of related documentation and all
+applicable medical records to support appropriateness of the services rendered.
+
+[PAGE 21]
+TI PHILADELPHIA 20241217B0A 1313 JDD1 13324 JDD1 [9,793] 1 of 2
+AMERICAN LIFE INSURANCE COMPANY®
+P.O. Box 4884 Explanation of Benefits [-CC]
+Houston, TX 77210
+Forwarding Service Requested THIS IS NOT A BILL
+CUSTOMER SERVICE
+PB-DSM-31-ENV 9793 FOR AADC 350 29 If you have any (877) 417-7555 questions, please contact us at
+TIMOTHY 2828 HWY P 31 WEIRICH, S 114 MD PC
+DECATUR AL 35603-1538 Payment Client Amount: Ref ID: 0117852905 $2.49
+Payment Mailed Date: To: TIMOTHY 12/13/2024 P WEIRICH,
+MD PC
+Claim #: Claimant: 2024003996 NANCY C JONES Policy #: 6071520004
+Control #: 55843061
+Patient Provider/Benefit Account Number Type Service Date of Submitted Expenses Approved Medicare Medicare Payment Medicare Payable Non-Payable Medicare Expenses Eligible Paid % Benefit Total Rider (See Notes)
+TIMOTHY P WEIRICH, M (From - 11/25/24 To) $35.00 Amount $12.43 $9.28 Deductible $0.00 Deductible $0.00 Paid No. MPADJ MS2
+000001460124 11/25/24 $2.49 100% $2.49
+TOTALS $35.00 $12.43 $9.28 $0.00 $0.00 $2.49 $2.49
+NOTES 110 MEDICARE SUPPLEMENT CLAIMS ARE RECEIVED AND PROCESSED ELECTRONICALLY. HOWEVER, SHOULD YOU NEED TO FILE A PAPER
+MAIL THE CLAIM TO THE ADDRESS SHOWN IN THE UPPER LEFT CORNER OF THIS STATEMENT CLAIM, PLEASE
+6 THE MEDICARE. PROVIDER BENEFITS OF SERVICE ARE BASED ACCEPTED ON THE MEDICARE MEDICARE ASSIGNMENT APPROVED AMOUNT. THIS MEANS THE PROVIDER CANNOT BILL FOR MORE THAN THE AMOUNT APPROVED BY
+97 MPADJ WE Medicare RECEIVE adjusted MEDICARE their payment CLAIMS based ELECTRONICALLY, on program requirements. DIRECTLY FROM MEDICARE. IT IS NOT NECESSARY FOR PROVIDERS TO FILE PAPER CLAIMS WITH US.
+MS2 MSN 37.15 After your deductible and coinsurance were applied, the amount Medicare paid was reduced by 2% due to Federal, State and local rules.
+Houston, P.O. Box 4884 TX 77210 Pathward, N.A. CHECK 21857434 NUMBER
+for AMERICAN PHILADELPHIA Sioux Falls, SD ISSUE DATE
+INSURANCE COMPANY 78-7011/2739 12/13/2024
+Two AMOUNT $$$$2.49
+PAY Dollars and Forty Nine Cents***
+TO PAY THE T IMOTHY P WEIRICH, MD PC VOID AFTER 365 DAYS
+ORDER OF
+Authorized Signature
+⑈21857434⑈ ⑆273970116⑆ 1700100408⑈
+
+[PAGE 23]
+20241217B0A 1313 JDD1 300044 JDD1 [9,793] 2 of 2
+Philadelphia American Life Insurance Co. [-CC]
+P.O. Box 4884
+Houston, TX 77210
+DPS$$$PKG 2721659028 T PHILADELPHIA
+AMERICAN
+LIFE INSURANCE COMPANY®
+TIMOTHY P WEIRICH, MD PC
+2828 HWY 31 S 114
+DECATUR,AL 35603
+The document you are holding is a payment for services provided. The attached check and Explanation of
+Payment(s) is sent to you for services rendered on behalf of Philadelphia American Life Insurance Co.
+who has partnered with VPay® to process their payments. If you have questions regarding the benefit payment,
+please contact us at 1-855-523-9631. If you have questions regarding the payment amount or
+calculation, please contact Philadelphia American Life Insurance Co. at 1-800-552-7879.
+Claim ID: 255843061
+Client Reference ID: 0117852905
+VP Trans ID: 2721659028 NELPF01002
+Date: 12/13/2024
+Amount: $2.49
+Check Number: 21857434
+Get Paid Faster
+Sign up for VCard or ACH
+No more lost checks
+No more bank deposits 8
+Easy Reconciliation
+Email support@vpayusa.com today
+to find out more.
+IMPORTANT HIPAA Accountability NOTICE Act - The of 1996 information (HIPAA) contained and is transmitted in this VPay® subject communication to HIPAA privacy contains rules data and subsequent considered Protected penalties for Health improper Information use. If the under information the Health contained Insurance in
+this Portability communication and does not pertain to a current patient at this facility, please (1) notify VPay immediately at (877) 399-5917 and provide the VP Trans ID shown (2) destroy
+this communication and all attached information.
