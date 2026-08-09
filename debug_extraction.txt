@@ -1,0 +1,36 @@
+
+
+=== DOC TYPE: charge_posting ===
+PROVIDER VOUCHER
+EXPLANATION OF VOUCHER INFORMATION
+SUBSCRIBER patient for whom IDENTIFICATION/PATIENT'S services performed. NAME: The contract number under which the claim was processed. The name of the
+were
+CLAIM #: The number assigned to a patient's claim.
+PATIENT ACCT/PRESCRIPTION #: Your internal patient number. For Pharmacists, the number represents the Prescription Number.
+COLUMN 1 - SERVICE FROM AND TO DATES: The first and last date of service reported for the patient's claim.
+Covered COLUMN day/noncovered 2 - PROCEDURE day CODE/CVD/NCVD: will show the total service Procedure days. code, identifies the reported code for the specific procedure administered.
+COLUMN 3 - TOTAL CHARGES: This column represents your billed amount for the service(s) administered.
+COLUMN 4 - ALLOWED AMOUNT: The amount approved for payment prior to member liability.
+COLUMN 5 - OTHER INSURANCE DOLLARS: The amount paid by other insurance, including Medicare.
+COLUMN 6 - This column will be titled either PROVIDER'S LIABILITY or OTHER AMOUNTS NOT COVERED.
+When Titled PROVIDER'S LIABILITY this column will represent the amount of the provider's liability for the service performed.
+When Titled OTHER AMOUNTS NOT COVERED this column will represent other amounts not covered for these services.
+COLUMN 7- SUBSCRIBER'S LIABILITY: This column indicates the amount of the patient's liability for the services performed.
+the COLUMN member's 8 - APPROVED liability. TO PAY AMOUNT: This column identifies the amount approved for payment after taking into consideration
+COLUMN 9 - AMOUNT PAID: The amount paid for the service(s) reported.
+clarify COLUMN payment 10 REASON situation CODE: explain Codes why are shown be in responsible this column for which service. refer to specific messages below each claim. These messages
+a or you may a
+50359094
+* @Padlock X ENDORSE
+FEDERAL Security RESERVED DO
+design Absence Border. NOT TIMOTHY HERE
+RESERVE certification is of Thermochromic features WRITE PAY
+these FOR FOR 062205791 Bank TO
+BOARD mark features this on FINANCIAL STAMP 3242846 P DEPOSIT Independent THE
+Check of Ink document WEIRICH ORDER
+OF Payment may and INSTITUTION OR ONLY
+GOVERNORS indicate Artificial include SIGN MD OF
+Systems alteration Watermark. a BELOW PC
+REG. Association Micro-Print USE
+CC THIS
+LINE

@@ -1,71 +1,67 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, Field, ConfigDict
+from typing import List, Optional
 
 
 PROCESSING = "Processing"
 COMPLETED = "Completed"
 FAILED = "Failed"
-UNDER_REVIEW = "Under Review"
 
 
-class Patient(BaseModel):
-    patientId: Optional[str] = None
-    name: Optional[str] = None
-    age: Optional[int] = None
-    gender: Optional[str] = None
-    phone: Optional[str] = None
-    address: Optional[str] = None
+class Procedure(BaseModel):
+    Procedure: Optional[str] = None
+    ServFrom: Optional[str] = None
+    Thru: Optional[str] = None
+    Units: Optional[str] = None
+    Amount: Optional[str] = None
+    Dx1: Optional[str] = None
+    Dx2: Optional[str] = None
+    Dx3: Optional[str] = None
+    Dx4: Optional[str] = None
+    Dx5: Optional[str] = None
+    Dx6: Optional[str] = None
+    Dx7: Optional[str] = None
+    Dx8: Optional[str] = None
+    Dx9: Optional[str] = None
+    Dx10: Optional[str] = None
+    Dx11: Optional[str] = None
+    Dx12: Optional[str] = None
+    validation: dict = Field(default_factory=dict)
 
 
-class Nominee(BaseModel):
-    name: Optional[str] = None
-    relationship: Optional[str] = None
-    age: Optional[int] = None
-    phone: Optional[str] = None
-    address: Optional[str] = None
-
-
-class Policy(BaseModel):
-    policyNumber: Optional[str] = None
-    provider: Optional[str] = None
-    policyType: Optional[str] = None
-
-
-class Hospital(BaseModel):
-    hospitalName: Optional[str] = None
-    doctorName: Optional[str] = None
-    admissionDate: Optional[str] = None
-    dischargeDate: Optional[str] = None
-
-
-class Diagnosis(BaseModel):
-    primaryDiagnosis: Optional[str] = None
-    secondaryDiagnosis: Optional[str] = None
-
-
-class Billing(BaseModel):
-    billAmount: Optional[float] = None
-    claimAmount: Optional[float] = None
-
-
-class Validation(BaseModel):
-    status: Optional[str] = None
-    missingFields: Optional[list] = None
-    missingDocuments: Optional[list] = None
-    duplicateClaim: Optional[bool] = None
+class ClaimDetails(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    Patient: Optional[str] = None
+    Patient_Name: Optional[str] = Field(default=None, alias="Patient Name")
+    Doctor: Optional[str] = None
+    Facility: Optional[str] = None
+    Refer_Dr: Optional[str] = Field(default=None, alias="Refer Dr")
+    Page: Optional[int] = None
+    Procedures: List[Procedure] = []
+    validation: dict = Field(default_factory=dict)
 
 
 class Claim(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    # Tracking fields
     claimId: str
     processingStatus: Optional[str] = None
+    currentStage: Optional[str] = None
+    errorMessage: Optional[str] = None
+    elapsedTime: Optional[float] = None
+    startTime: Optional[float] = None
     uploadedBy: Optional[str] = None
-    ocrText: Optional[str] = None
-    patient: Optional[Patient] = None
-    nominee: Optional[Nominee] = None
-    policy: Optional[Policy] = None
-    hospital: Optional[Hospital] = None
-    diagnosis: Optional[Diagnosis] = None
-    billing: Optional[Billing] = None
-    validation: Optional[Validation] = None
     createdAt: Optional[str] = None
     updatedAt: Optional[str] = None
+
+    # Extraction fields
+    claims: list = []
+    payer_info: Optional[dict] = None
+    grand_totals: Optional[dict] = None
+    code_legend: Optional[dict] = None
+    entries: Optional[list] = None
+    facility: Optional[str] = None
+    doctor: Optional[str] = None
+    dateRange: Optional[str] = None
+    total: Optional[str] = None
+
